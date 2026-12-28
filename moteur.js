@@ -249,5 +249,5 @@ const Engine = (() => {
   }
 
   return {clamp, shuffle, indices, draw, lines, timeline, indexAt, attacks,
-    vocals, passes, score, fastTime, fastScore, capture};
+    vocals, passes, score, groups, fastTime, fastScore, capture};
 })();

@@ -174,6 +174,13 @@ legend{margin-bottom:10px}
 .spotlight p{max-width:49ch;margin-bottom:15px;color:#e5f1ff;line-height:1.75;text-shadow:0 1px 5px #02061b}
 .summary .builder{grid-template-columns:1.5fr 1fr}
 .summary .surface p{margin:18px 0}
+.summary .follow{margin-top:20px;gap:12px}
+@media(max-width:540px){
+  .summary .follow .btn{flex:1;padding-inline:12px}
+}
+@media(max-width:365px){
+  .summary .follow .btn{flex-basis:100%}
+}
 .filters,.journal-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:30px 0 24px}
 .chips{display:flex;gap:10px;flex-wrap:wrap}
 .chips button,.duration{font-size:14px;padding:10px 19px;border-radius:999px;border:1px solid var(--line);font-weight:650;background:#111b3190}
@@ -603,6 +610,42 @@ dialog[data-kind=music] .btn{white-space:normal}
   .fast .echo div+div:before{content:" "}
   .fast .line-wrap{row-gap:5px;padding-block:6px;min-height:70px}
   .fast #current-phrase{min-height:1.16em}
+}
+.route-hint{margin:-6px 0 18px;font-size:14px;color:#d0dfef}
+.tick{font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
+.scene em{color:var(--tone);font-weight:750;font-style:normal}
+.landmark{font:500 clamp(13px,1.15vw,19px)/1.4 var(--display);color:#eaf1ffdf;margin-top:8px;white-space:pre-wrap;text-shadow:0 1px 5px #030918}
+.path-progress{width:clamp(74px,10vw,148px);height:3px;border-radius:4px;background:#d3dfea45;overflow:hidden}
+.path-progress i{display:block;width:100%;height:100%;background:var(--tone);transform-origin:left}
+.novel.fast .echo div:first-child{color:#e3ecfac9}
+.novel:not(.fast) #current-phrase{font-size:clamp(31px,3.8vw,68px);max-width:22em}
+.large .novel:not(.fast) #current-phrase{font-size:clamp(36px,4.2vw,78px)}
+dialog[data-kind=replay] h3{margin:18px 0 8px;color:var(--blue)}
+.novel .echo,.novel #current-phrase{overflow-wrap:anywhere}
+@media(max-width:730px){
+  .novel:not(.fast) #current-phrase{font-size:clamp(22px,6.1vw,36px)}
+  .large .novel:not(.fast) #current-phrase{font-size:clamp(25px,7vw,41px)}
+  .route-hint{font-size:13px;margin:0 0 15px}
+}
+@media(max-height:630px) and (orientation:portrait){
+  .novel.reader .stage,.novel.reader:has(.calibration) .stage{padding-block:5px}
+  .novel.reader .line-wrap,.novel.reader:has(.calibration) .line-wrap{padding-block:6px;min-height:110px}
+  .novel .landmark{font-size:12px;margin-top:2px}
+  .novel.reader .echo{font-size:14px}
+  .novel.reader #sync-label{margin-top:4px}
+  .novel .console{padding-block:3px 6px}
+  .novel .read-head{min-height:80px;grid-template-rows:52px 25px}
+  .novel.reader.fast #current-phrase{font-size:26px}
+  .large .novel.reader.fast #current-phrase{font-size:30px}
+  .novel.reader:not(.fast) #current-phrase{font-size:20px}
+  .large .novel.reader:not(.fast) #current-phrase{font-size:23px}
+}
+@media(max-height:610px) and (orientation:landscape){
+  .novel .landmark{font-size:12px;margin:0}
+  .novel .stage .eyebrow{font-size:12px}
+  .novel .stage{padding-block:4px}
+  .novel:not(.fast) #current-phrase{font-size:clamp(18px,4.9vh,32px)}
+  .large .novel:not(.fast) #current-phrase{font-size:clamp(21px,5.5vh,38px)}
 }
 @media(forced-colors:active){
   .hero h1{color:CanvasText}

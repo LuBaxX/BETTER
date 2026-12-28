@@ -100,7 +100,7 @@ function init() {
   const storageKey = 'better.journey.3';
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   function defaults() {
-    return {prefs:{auto:true, fast:true, calm:motion.matches, large:false, volume:0.66}, bags:{}, recent:{}, saved:[], entries:[], visited:[], voyages:0, completed:0, checkpoint:null};
+    return {prefs:{auto:true, fast:true, novel:true, calm:motion.matches, large:false, volume:0.66}, bags:{}, recent:{}, saved:[], excerpts:{}, entries:[], visited:[], voyages:0, completed:0, checkpoint:null, thread:null};
   }
   let db = defaults(), storageOK = true;
   try {
@@ -135,6 +135,9 @@ function init() {
   }
 
   const nextCollection = () => collections[(db.departures || 0) % collections.length];
+  const pendingChapter = point => point.plan
+    ? Roman.placeAt(point.plan,point.index)
+    : point.ids[Math.floor(point.index/3)][0];
   let page = '', selection = [...nextCollection().ids], length = 2, filter = -1, maxMinutes = 10, tab = 'recents';
   let task = null, timerId, remaining, until, activeTimer = false;
   let run = null, result = null, raf, autoReturn = false, previousPage = 'accueil';
@@ -167,19 +170,21 @@ function init() {
 
   function home() {
     const pending = db.checkpoint;
+    const novel = db.prefs.novel;
+    const active = novel && db.thread;
     const n = 24 * pace(db.prefs.fast);
     const lengthText = timeLabel(durationFor(n));
     main.innerHTML = `<div class="shell home">
       <section class="hero" aria-labelledby="hero-title">
         <div class="hero-copy">
-          ${brow('Voyage intérieur')}
+          ${brow(novel?'La ligne 18':'Voyage intérieur')}
           <h1 id="hero-title">BETTER</h1>
-          <p>Un peu mieux qu’hier.<br>Un pas à la fois.</p>
+          <p>${novel ? active ? 'Le jeu est resté ouvert.<br>Lou t’attend.' : 'Huit mois sans un mot.<br>Ce soir, Lou t’invite à jouer.' : 'Un peu mieux qu’hier.<br>Un pas à la fois.'}</p>
           <div class="row hero-actions">
-            ${action('begin','Commencer','play','primary')}
+            ${action('begin',active?'Continuer':'Commencer','play','primary')}
             ${action('custom','Personnaliser','sliders')}
           </div>
-          <div class="meta">${pending ? `<button class="link" data-do="resume">${icon('repeat',16)} Reprendre · ${chapters[pending.ids[Math.floor(pending.index/3)][0]].name} ${icon('right',14)}</button>` :
+          <div class="meta">${pending ? `<button class="link" data-do="resume">${icon('repeat',16)} Reprendre · ${chapters[pendingChapter(pending)].name} ${icon('right',14)}</button>` :
             `${icon('clock',15)} ${db.prefs.auto || external || track ? lengthText : 'Lecture libre'}<b></b>${nextCollection().name}<b></b>${n} phrases`}</div>
         </div>
       </section>
@@ -187,6 +192,7 @@ function init() {
         <div class="section-head"><h2 id="explore-heading">Les ${all.length} chapitres</h2>
           <button type="button" class="link" data-do="random">${icon('shuffle',18)}Au hasard</button>
         </div>
+        ${novel?'<p class="route-hint">Choisis un lieu. L’histoire continue là où tu en es.</p>':''}
         <div class="cards">${all.map(chapterCard).join('')}</div>
       </section>
     </div>`;
@@ -199,22 +205,22 @@ function init() {
   }
   function parcours() {
     main.innerHTML = `<div class="shell inner">
-      ${heading('Parcours','Ton voyage','Choisis une collection de quatre chapitres ou compose ta propre sélection.')}
+      ${heading('Parcours','Ton voyage',db.prefs.novel?'Choisis une collection ou touche « Tout retirer », puis les lieux dans l’ordre que tu veux. La même histoire te suit partout.':'Choisis une collection de quatre chapitres ou compose ta propre sélection.')}
       <div class="chips presets" role="group" aria-label="Sélections de chapitres">
         ${[...collections.map(c=>c.name),'Les 12','Surprise','Tout retirer'].map((name,i)=>`<button data-do="preset" data-id="${i}">${i===4?icon('shuffle',15):''}${name}</button>`).join('')}
       </div>
       <div class="builder">
         <div class="selection">${all.map(i => `<button class="scene" style="${tint(i)}" data-do="select" data-id="${i}" aria-pressed="${selection.includes(i)}">
           <span class="num">${two(i+1)} ${icon(chapters[i].icon,19)}</span><span class="tick">${icon('check',16)}</span>
-          <strong>${chapters[i].name}</strong><span>${chapters[i].desc}</span>
+          <strong>${chapters[i].name}</strong><span>${db.prefs.novel?`<em>${Roman.place(i)}</em> · `:''}${chapters[i].desc}</span>
         </button>`).join('')}
         <button class="btn primary jump-options" data-do="options"></button></div>
         <section class="surface customize">
           <h2>À ton rythme</h2>
-          <fieldset><legend>Récits par chapitre</legend>
+          <fieldset><legend>Durée par chapitre</legend>
           <div class="choices">${[[1,'Éclair'],[2,'Classique'],[4,'Intense']].map(([n,label])=>`<button data-do="length" data-id="${n}" aria-pressed="${length===n}">${label}<small>${n} ${n===1?'récit':'récits'}</small></button>`).join('')}</div></fieldset>
           <div class="reading-options">
-            ${toggle('Rythme vif ×3','fast',db.prefs.fast,'Désactive pour les récits plus longs.')}
+            ${toggle('Rythme vif ×3','fast',db.prefs.fast,'Désactive pour lire à un rythme plus posé.')}
             ${toggle('Lecture automatique','auto',db.prefs.auto,'Mets sur pause à tout moment.')}
           </div>
           <button class="sound-row" data-do="music">${wave}<span>${track?soundName():external?'YARARARA · chrono':'Choisir la musique'}</span>${icon('right',17)}</button>
@@ -240,11 +246,16 @@ function init() {
     const shortcut=$('[data-do="options"]');
     shortcut.innerHTML=`${selection.length} ${selection.length===1?'chapitre':'chapitres'} · Continuer ${icon('down',17)}`;
     shortcut.disabled=!n;
-    $$('[data-do="select"]').forEach(btn => btn.setAttribute('aria-pressed',selection.includes(+btn.dataset.id)));
+    $$('[data-do="select"]').forEach(btn => {
+      const rank=selection.indexOf(+btn.dataset.id);
+      btn.setAttribute('aria-pressed',rank!==-1);
+      $('.tick',btn).textContent=rank===-1?'':String(rank+1);
+      btn.setAttribute('aria-label',chapters[+btn.dataset.id].name+(rank===-1?'':' · Étape '+(rank+1)));
+    });
     $$('[data-do="length"]').forEach(btn => {
-      const count = +btn.dataset.id * multiplier;
+      const count = +btn.dataset.id * multiplier * 3;
       btn.setAttribute('aria-pressed',length===+btn.dataset.id);
-      $('small',btn).textContent = count + (count===1?' récit':' récits');
+      $('small',btn).textContent = count + ' phrases';
     });
     $('[data-pref="fast"]',main).checked = db.prefs.fast;
     const input = $('[data-pref="auto"]',main);
@@ -257,11 +268,33 @@ function init() {
   function setCues() {
     run.duration = durationFor(run.slides.length,run.fast);
     const classic = !track && !external && db.prefs.auto && run.slides.length===24;
-    if (run.fast && (!track || scored())) run.score = Engine.fastScore(run.slides,cycleTime());
-    else run.score = scored() || classic ? Engine.score(run.slides,cycleTime()) : null;
-    run.cues = run.score?.cues || timeline(run.slides, run.duration, track?.peaks);
+    // Keep every original cue even when a detour changes the word count.
+    const base=run.plan?.stops ? Roman.slides({...run.plan,stops:null}) : run.slides;
+    if (run.fast && (!track || scored())) run.score = Engine.fastScore(base,cycleTime());
+    else run.score = scored() || classic ? Engine.score(base,cycleTime()) : null;
+    run.cues = run.score?.cues || timeline(base, run.duration, track?.peaks);
+    if (base!==run.slides) syncWords();
     run.pulse = -1;
     run.pass = 0;
+  }
+  function syncWords() {
+    if (!run.score) return;
+    const {score,cues,fast}=run;
+    score.parts=run.slides.map(({text},i)=>fast ? [{text,at:cues[i]}] :
+      Engine.groups(text,score.pulses.filter(t=>t>=cues[i] && t<cues[i+1])));
+  }
+  function choosePlace(chapter) {
+    if (!run.plan) return seekTo(run.cues[run.slides.findIndex(s=>s.chapter===chapter)]+0.001);
+    const {plan,index,slides,visited}=run;
+    if (slides[index].chapter===chapter) return;
+    (plan.stops ??= {})[index]=chapter;
+    const seen=new Set(visited);
+    run.slides=Roman.slides(plan);
+    run.visited=run.slides.filter((s,i)=>seen.has(slides[i].key)).map(s=>s.key);
+    syncWords();
+    run.index=-1;
+    updateSlide(index);
+    updateProgress();
   }
   function alignFile() {
     if (!track) return;
@@ -277,27 +310,33 @@ function init() {
     seekTo(next);
     play();
   }
-  function launch(parts, length, pending = null, rotate = false) {
+  function launch(parts, length, pending = null, rotate = false, novel = db.prefs.novel) {
     if (!parts.length) return;
     if (loadingTrack) { toast('Lecture du fichier en cours…'); return; }
     // A checkpoint keeps the original tempo and IDs, including 3.1 saves.
-    const fast = pending ? pending.ids[0][1] >= tales[pending.ids[0][0]].fastStart : db.prefs.fast;
+    const plan = pending ? pending.plan : novel ? Roman.planFor(parts,length,db.prefs.fast,db.thread) : null;
+    const fast = plan ? plan.fast : pending ? pending.ids[0][1] >= tales[pending.ids[0][0]].fastStart : db.prefs.fast;
     const count = length * pace(fast);
-    if (track && !scored() && track.audio.duration < (pending?.ids.length || parts.length * count) * 3 * minTime(fast)) {
+    const n = plan ? plan.order.length * plan.length * pace(fast) * 3 : (pending?.ids.length || parts.length * count) * 3;
+    if (track && !scored() && track.audio.duration < n * minTime(fast)) {
       modal('Piste trop courte',`<p>Cette piste laisse moins de ${String(minTime(fast)).replace('.',',')} seconde${fast?'':'s'} par phrase. Choisis un voyage plus court ou une autre piste.</p>
         <div class="row">${action('music','Musique','volume','primary')}${action('custom','Parcours','route')}</div>`);
       return;
     }
-    const picks = pending || draw(tales,parts,count,db,fast);
-    if (!pending) {
-      if (rotate) db.departures = (db.departures || 0)+1;
+    if (!pending && db.checkpoint?.plan) {
+      const {plan:old,visited} = db.checkpoint;
+      keepPassage(old,visited);
+    }
+    const picks = plan ? null : pending || draw(tales,parts,count,db,fast);
+    if (!pending && rotate) db.departures = (db.departures || 0)+1;
+    if (!pending && picks) {
       db.bags = picks.bags;
       db.recent = picks.recent;
     }
-    const ids = picks.ids;
-    const slides = lines(tales, ids);
-    const order = [...new Set(ids.map(pair => pair[0]))];
-    run = {ids, slides, order, fast, count:ids.length/order.length, index:-1, t:0, playing:false, visited:pending?.visited || []};
+    const ids = picks?.ids;
+    const slides = plan ? Roman.slides(plan) : lines(tales, ids);
+    const order = plan ? plan.order : [...new Set(ids.map(pair => pair[0]))];
+    run = {plan, ids, slides, order, fast, count:slides.length/3/order.length, index:-1, t:0, playing:false, visited:pending?.visited || []};
     setCues();
     run.t = run.cues[pending?.index || 0];
     alignFile();
@@ -309,11 +348,11 @@ function init() {
   function reader() {
     clearTimeout(toastId);
     $('#toast').classList.remove('visible');
-    main.innerHTML = `<section class="reader${run.fast?' fast':''}" aria-label="Lecture immersive">
+    main.innerHTML = `<section class="reader${run.fast?' fast':''}${run.plan?' novel':''}" aria-label="Lecture immersive">
       <div class="scenery" aria-hidden="true"></div>
       <div class="read-head">
         <button class="link exit" data-do="exit">${icon('back')}<span>Quitter</span></button>
-        <div class="stage-links ${run.order.length>4?'many':''}">${run.order.map(ch => `<button data-do="jump" data-id="${ch}" title="${chapters[ch].name}" aria-label="Aller au chapitre ${chapters[ch].name}">${two(ch+1)}<i></i></button>`).join('')}</div>
+        <div class="stage-links ${run.order.length>4?'many':''}">${run.order.map(ch => `<button data-do="jump" data-id="${ch}" title="${run.plan?Roman.place(ch):chapters[ch].name}" aria-label="${run.plan?'Changer de lieu · '+Roman.place(ch):'Aller au chapitre '+chapters[ch].name}">${two(ch+1)}<i></i></button>`).join('')}</div>
         <div class="tools">
           <button type="button" class="music" data-do="music" aria-label="Musique et synchronisation"></button>
           ${document.fullscreenEnabled ? round('fullscreen','expand','Plein écran') : ''}
@@ -321,11 +360,12 @@ function init() {
       </div>
       <div class="stage">
         <div id="current-chapter" class="eyebrow"></div>
+        ${run.plan?'<div class="landmark"></div>':''}
         <div class="line-wrap">
           ${run.fast?'<div class="echo" aria-hidden="true"><div></div><div></div></div>':''}
           <h1 id="current-phrase" aria-live="polite" aria-atomic="true"></h1>
         </div>
-        <div class="beat" aria-hidden="true"><i></i><i></i><i></i></div>
+        ${run.plan?'<div class="path-progress" aria-hidden="true"><i></i></div>':'<div class="beat" aria-hidden="true"><i></i><i></i><i></i></div>'}
       </div>
       <div class="console">
         <div class="read-stats"><span id="position"></span><span id="time"></span></div>
@@ -361,7 +401,8 @@ function init() {
   }
   function updateSlide(index) {
     if (!run || run.index === index) return;
-    const {chapter, text, beat, story, key} = run.slides[index];
+    const slide = run.slides[index];
+    const {chapter, text, beat, story, key} = slide;
     const c = chapters[chapter];
     if (run.slides[run.index]?.chapter !== chapter) {
       $('.reader').style.setProperty('--tone',c.color);
@@ -377,19 +418,27 @@ function init() {
         setTimeout(() => old.remove(), 1000);
       }
       $('#current-chapter').innerHTML = `${icon(c.icon,22)}${c.name}`;
+      if (run.plan) {
+        $('.landmark').textContent=Roman.transition(slide.from,chapter);
+      }
     }
     run.index = index;
     if (!run.visited.includes(key)) run.visited.push(key);
-    const storyKey = chapter + '-' + story;
-    if (!db.visited.includes(storyKey) && [0,1,2].every(n=>run.visited.includes(storyKey+'-'+n))) db.visited.push(storyKey);
-    db.checkpoint = {ids:run.ids, index, visited:run.visited};
+    if (run.plan) {
+      db.thread = Roman.cursor(run.plan,slide);
+      db.checkpoint = {plan:run.plan, index, visited:run.visited};
+    } else {
+      const storyKey = chapter + '-' + story;
+      if (!db.visited.includes(storyKey) && [0,1,2].every(n=>run.visited.includes(storyKey+'-'+n))) db.visited.push(storyKey);
+      db.checkpoint = {ids:run.ids, index, visited:run.visited};
+    }
     save();
     const line = $('#current-phrase');
     if (run.fast) {
       const echo = $('.echo');
-      echo.firstElementChild.textContent = beat===2 ? run.slides[index-2].text : '';
-      echo.lastElementChild.textContent = beat ? run.slides[index-1].text : '';
-      line.classList.toggle('ending',beat===2);
+      echo.firstElementChild.textContent = run.plan ? slide.echo.at(-2)||'' : beat===2 ? run.slides[index-2].text : '';
+      echo.lastElementChild.textContent = run.plan ? slide.echo.at(-1)||'' : beat ? run.slides[index-1].text : '';
+      line.classList.toggle('ending',run.plan?slide.accent:beat===2);
     }
     run.pulse = -1;
     line.replaceChildren();
@@ -412,7 +461,7 @@ function init() {
     $$('[data-do="jump"]').forEach(el => {
       const ch = +el.dataset.id;
       el.setAttribute('aria-current',ch===chapter?'step':'false');
-      el.classList.toggle('past',run.order.indexOf(ch)<run.order.indexOf(chapter));
+      el.classList.toggle('past',ch!==chapter && run.order.indexOf(ch)<(slide.slot ?? run.order.indexOf(chapter)));
       if (ch===chapter && run.order.length>4) {
         const bar=el.parentElement;
         bar.scrollLeft=el.offsetLeft-(bar.clientWidth-el.offsetWidth)/2;
@@ -425,7 +474,8 @@ function init() {
     next.title = end ? 'Terminer le voyage' : 'Phrase suivante';
     next.setAttribute('aria-label',next.title);
     const localIndex = index - run.slides.findIndex(s=>s.chapter === chapter);
-    $('#position').textContent = `Phrase ${two(index+1)} / ${two(run.slides.length)}   ·   Récit ${1+Math.floor(localIndex/3)} / ${run.count}`;
+    const label = run.plan ? 'La ligne 18' : `Récit ${1+Math.floor(localIndex/3)} / ${run.count}`;
+    $('#position').textContent = `Phrase ${two(index+1)} / ${two(run.slides.length)}   ·   ${label}`;
     updateLike();
   }
   function updateLike() {
@@ -466,6 +516,11 @@ function init() {
   function updateProgress() {
     updateVerse();
     const seek = $('#seek');
+    if (run.plan) {
+      const {local,per}=run.slides[run.index];
+      const progress = (run.t-run.cues[run.index])/(run.cues[run.index+1]-run.cues[run.index]);
+      $('.path-progress i').style.transform='scaleX('+clamp((local+progress)/per,0,1)+')';
+    }
     seek.value = run.t;
     seek.style.setProperty('--progress', (run.t / run.duration * 100) + '%');
     const time = clock(run.t);
@@ -552,14 +607,25 @@ function init() {
     run = null;
     if (document.fullscreenElement) document.exitFullscreen().catch(()=>{});
   }
+  function keepPassage(plan,visited,complete=false) {
+    const visible = new Set(visited);
+    const read=[], places=[];
+    Roman.slides(plan).forEach((s,i)=>{
+      if (!visible.has(s.key)) return;
+      if (s.chapter!==places.at(-1)) places.push(s.chapter);
+      read.push(i);
+    });
+    return entry('voyage',{plan,places,read:complete?undefined:read,done:complete,title:'La ligne 18 · '+Roman.pageTitle(plan),seen:visited.length,note:''});
+  }
   function finish() {
     if (!run) return;
-    const {ids,order,count,visited,slides,fast} = run;
+    const {ids,order,count,visited,slides,fast,plan} = run;
     leave();
     const done = visited.length === slides.length;
     db.checkpoint = null;
     if (done) db.voyages++;
-    const record = entry('voyage',{ids,done,title:order.map(i=>chapters[i].name).join(' · '), seen:visited.length, note:''});
+    const record = plan ? keepPassage(plan,visited,done) :
+      entry('voyage',{ids,done,title:order.map(i=>chapters[i].name).join(' · '),seen:visited.length,note:''});
     const options = shuffle(challengeList.filter(t=>order.includes(t.ch)));
     result = {order,count:count/pace(fast),record,options,option:0};
     go('bilan',true);
@@ -568,12 +634,15 @@ function init() {
     const {order,record,options,option} = result;
     const item = options[option];
     main.innerHTML = `<div class="shell inner summary">
-      ${heading('Fin du voyage','Et maintenant ?',`${record.seen} phrases parcourues. Choisis une chose à essayer aujourd’hui.`)}
+      ${record.plan?`<div class="intro">${brow('La ligne 18')}<h1>Prochain arrêt</h1>
+        <p>Ta place est gardée. La suite t’attend ${Roman.renderArrival((db.thread.last+1)%all.length)}.</p>
+        <div class="row follow">${action('continue','Lire la suite','play','primary')}${action('custom','Choisir les lieux','route','glass')}</div>
+      </div>`:heading('Fin du voyage','Et maintenant ?',`${record.seen} phrases parcourues. Choisis une chose à essayer aujourd’hui.`)}
       <div class="builder">
         <section class="spotlight" style="${tint(item.ch)}">
           <div class="row">${icon('flag')}Défi proposé · ${item.min} min</div>
           <h2>${item.name}</h2><p>${item.task}</p>
-          <div class="row">${action('challenge','Relever le défi','play','primary',`data-key="${item.key}"`)}
+          <div class="row">${action('challenge','Relever le défi','play',record.plan?'glass':'primary',`data-key="${item.key}"`)}
           ${round('another','shuffle','Proposer un autre défi')}</div>
         </section>
         <section class="surface">
@@ -581,7 +650,7 @@ function init() {
           <p>Qu’est-ce que tu veux retenir de ce voyage ?</p>
           ${action('reflect',record.note?'Modifier ma note':'Écrire dans mon journal','note','glass wide')}
           <hr>
-          ${action('again','Nouveau voyage','repeat','primary wide')}
+          ${record.plan?'':action('again','Nouveau voyage','repeat','primary wide')}
           ${action('stars','Revoir mes récits','star','plain wide')}
           <a class="link centered" href="#accueil">${icon('home',17)}Retour à l’accueil</a>
         </section>
@@ -671,12 +740,42 @@ function init() {
     if (page==='journal') journal();
     noteDialog(record,task.question,'Défi relevé','Ton défi est enregistré. Tu peux ajouter une note.');
   }
+  function bookmark(slide,keep) {
+    if (keep) {
+      db.saved.unshift(slide.key);
+      if (slide.echo) db.excerpts[slide.key]={ch:slide.chapter,text:slide.text,scene:[...slide.echo,slide.text],beat:slide.echo.length};
+    } else {
+      db.saved=db.saved.filter(k=>k!==slide.key);
+      delete db.excerpts[slide.key];
+    }
+    save();
+  }
   const favoriteLine = key => {
+    if (key.startsWith('l-')) return db.excerpts[key] || Roman.excerpt(key);
     const [ch,story,beat]=key.split('-').map(Number);
     return {ch,text:tales[ch].stories[story][beat],scene:tales[ch].stories[story],beat};
   };
+  function passageList() {
+    return db.entries.map((item,i)=>item.plan?`<article class="entry" style="${tint(item.plan.order[0])}">
+      <div><small>${date(item.at)} · ${item.seen} ${item.seen===1?'phrase':'phrases'}</small>
+      <h3>${esc(item.title)}</h3><p>${(item.places||item.plan.order).map(Roman.place).join(' → ')}</p>
+      <button class="link" data-do="read-page" data-id="${i}">${icon('book',15)}Relire ce passage</button></div>
+    </article>`:'').join('');
+  }
+  let reading=[];
+  function readPassage(item) {
+    const seen=item.read ? new Set(item.read) : null;
+    reading=Roman.slides(item.plan).filter((s,i)=>!seen||seen.has(i));
+    const body=reading.map((s,i)=>{
+      const heading = s.chapter!==reading[i-1]?.chapter ? `<h3>${Roman.place(s.chapter)}</h3>`:'';
+      const saved=db.saved.includes(s.key);
+      return heading+`<div class="replay-line"><p>${esc(s.text)}</p>${round('pin','heart',saved?'Retirer des favoris':'Garder cette phrase',`aria-pressed="${saved}" data-id="${i}" data-key="${s.key}"`)}</div>`;
+    });
+    modal(item.title,body.join(''),'replay');
+  }
   function journal() {
-    const stats = [[db.voyages,'Voyages complets'],[`${db.visited.length} / ${totalStories}`,'Récits lus'],[db.completed,'Défis relevés'],[db.saved.length,'Favoris']];
+    const count=db.entries.filter(e=>e.plan).length;
+    const stats = [[db.voyages,'Voyages complets'],db.prefs.novel?[count,'Passages gardés']:[`${db.visited.length} / ${totalStories}`,'Récits lus'],[db.completed,'Défis relevés'],[db.saved.length,'Favoris']];
     main.innerHTML = `<div class="shell inner">
       <div class="section-head journal-head">
         ${heading('Journal','Ton chemin',storageOK?'Ces souvenirs restent dans ce navigateur.':'Stockage indisponible. Tes souvenirs restent dans cet onglet.')}
@@ -691,8 +790,11 @@ function init() {
   function listEntries() {
     $$('[data-do="tab"]').forEach(btn=>btn.setAttribute('aria-pressed',btn.dataset.key===tab));
     if (tab==='stars') {
-      $('#entries').innerHTML = `<p class="sky-help">Chaque récit lu en entier allume une étoile. Touche-la pour relire la scène. Les quatre premières rangées correspondent aux récits longs, les quatre suivantes au rythme vif.</p>
+      const archive=`<p class="sky-help">Chaque récit court lu en entier allume une étoile. Touche-la pour relire la scène. Les quatre premières rangées correspondent aux récits posés, les quatre suivantes au rythme vif.</p>
         <div class="star-maps">${all.map(starMap).join('')}</div>`;
+      $('#entries').innerHTML = db.prefs.novel ? `<p class="sky-help">Tu peux relire ces passages de La ligne 18 sans déplacer ton marque-page.</p>
+        ${passageList()||'<p class="sky-help">Termine une étape ou change de parcours pour la retrouver ici.</p>'}
+        <details><summary>Les anciens récits · ${db.visited.length} / ${totalStories}</summary>${archive}</details>` : archive+passageList();
       return;
     }
     const likes = tab === 'likes';
@@ -708,6 +810,7 @@ function init() {
       return `<article class="entry"><div><small>${date(e.at)} · ${e.kind==='voyage'?(e.done?'Voyage complet':'Voyage parcouru'):e.kind==='defi'?'Défi relevé':'Note personnelle'}</small>
         ${e.title?`<h3>${esc(e.title)}</h3>`:''}${e.note?`<p>${esc(e.note)}</p>`:''}
         <div class="row"><button class="link" data-do="edit" data-id="${i}">${icon('note',15)}${e.note?'Modifier':'Ajouter une note'}</button>
+        ${e.plan?`<button class="link" data-do="read-page" data-id="${i}">${icon('book',15)}Relire ce passage</button>`:''}
         ${e.kind==='defi'?`<button class="link" data-do="challenge" data-key="${e.key}">Refaire le défi ${icon('arrow',16)}</button>`:''}</div></div>
         ${round('remove','trash','Supprimer cette entrée',`data-id="${i}"`)}</article>`;
     }).join('');
@@ -730,7 +833,7 @@ function init() {
     return `<section class="star-map" style="${tint(ch)}">
       <div class="section-head"><h3>${chapters[ch].name}</h3><span>${count} / ${stars.length}</span></div>
       <div class="stars">${nodes.join('')}</div>
-      <button class="link" data-do="chapter" data-id="${ch}">${count===stars.length?'Rejouer':'Explorer'} ${icon('arrow',17)}</button>
+      <button class="link" data-do="archive" data-id="${ch}">${count===stars.length?'Rejouer':'Explorer'} ${icon('arrow',17)}</button>
     </section>`;
   }
   function openStory(key) {
@@ -797,18 +900,23 @@ function init() {
   }
   function settings() {
     modal('Réglages',`<div class="prefs">
+      ${toggle('La ligne 18','novel',db.prefs.novel,'Une histoire continue avec Lou. Désactive pour retrouver les anciens récits au prochain départ.')}
       ${toggle('Rythme vif ×3','fast',db.prefs.fast,'Au prochain départ, 72 phrases courtes au lieu de 24 sur le voyage classique.')}
       ${toggle('Lecture automatique','auto',db.prefs.auto,'Au départ, sans synchronisation musicale.')}
       ${toggle('Mouvements réduits','calm',db.prefs.calm,'Désactive les animations et les particules.')}
       ${toggle('Grand texte','large',db.prefs.large,'Agrandit les phrases pendant la lecture.')}
       </div>
+      ${db.thread && !run?action('restart','Relire La ligne 18 depuis le début','repeat','plain wide'):''}
       <details><summary>Comment jouer ?</summary>
+        <p>Dans La ligne 18, le récit avance à travers les douze lieux. Tu peux reprendre la phrase en cours ou choisir un autre chapitre pour lire la suivante. Ton premier paysage laissera une trace dans l’histoire.</p>
         <p>Commencer alterne entre trois collections de quatre chapitres. Choisis une image pour découvrir un seul thème, ou compose ton voyage dans Parcours.</p>
+        <p>Dans La ligne 18, touche un numéro pour changer de décor jusqu’à la prochaine étape. La phrase en cours et la musique gardent leur place.</p>
         <p>En lecture, balaie le texte ou utilise les flèches du clavier. Espace lance ou met en pause. Le cœur garde la phrase dans ton journal. Échap quitte la lecture.</p>
-        <p>Quitter garde ta position. Un nouveau départ la remplace. Une fois la lecture terminée, tu peux choisir un défi concret.</p>
+        <p>Quitter garde ta position. Un nouveau départ remplace la reprise. Retrouve les passages lus de La ligne 18 dans Journal → Récits. Après le trajet principal, les lettres des passagers se succèdent dans un ordre variable.</p>
       </details>
       <details><summary>À propos de BETTER</summary>
         <p>Le progrès peut ressembler à une page raturée, à des excuses sincères ou à un peu de repos. À toi de décider du prochain pas.</p>
+        <h3>3.3 · Décembre 2026</h3><p>La ligne 18 relie les douze paysages dans l’ordre de ton choix. L’histoire garde sa place entre deux voyages et dans les deux rythmes de lecture.</p>
         <h3>3.2 · Décembre 2026</h3><p>288 nouvelles scènes en trois temps, soit ${totalStories} récits à découvrir. Le rythme vif suit les départs de vers de YARARARA et garde les lignes précédentes à l’écran.</p>
         <h3>3.1 · Décembre 2026</h3><p>Douze paysages, 288 récits et ${challengeList.length} défis. Les phrases s’éclairent au fil des vers de YARARARA.</p>
         <h3>3.0 · Décembre 2026</h3><p>Quatre paysages, 96 récits, 40 défis, un journal et un lecteur synchronisé.</p>
@@ -942,7 +1050,7 @@ function init() {
     track?.audio.pause();
     if (next && localTrack && next!==localTrack) release(localTrack);
     if (next) localTrack=next;
-    const ratio = run ? run.t / run.duration : 0;
+    const ratio = run ? clamp((run.t-run.cues[run.index])/(run.cues[run.index+1]-run.cues[run.index]),0,.999) : 0;
     track=next;
     external=useTimer;
     if(db.prefs.audioStored) {
@@ -956,7 +1064,7 @@ function init() {
     }
     if (run) {
       setCues();
-      run.t=Math.min(run.duration-0.01,ratio*run.duration);
+      run.t=run.cues[run.index]+ratio*(run.cues[run.index+1]-run.cues[run.index]);
       alignFile();
       reader();
     } else refresh();
@@ -1097,17 +1205,27 @@ function init() {
       case 'custom': go('parcours'); break;
       case 'random': launch(shuffle(all).slice(0,1),4); break;
       case 'chapter': launch([id],4); break;
+      case 'archive': launch([id],4,null,false,false); break;
+      case 'restart':
+        modal('Revenir à l’invitation ?',`<p>Le prochain voyage commencera au début de La ligne 18. Ton journal, tes favoris et tes anciens passages resteront disponibles.</p><div class="row">${action('dismiss','Annuler')}${action('restartStory','Recommencer','repeat','primary')}</div>`);break;
+      case 'restartStory':
+        if (db.checkpoint?.plan) {
+          keepPassage(db.checkpoint.plan,db.checkpoint.visited);
+          db.checkpoint=null;
+        }
+        db.thread=null;result=null;db.prefs.novel=true;db.departures=0;selection=[...nextCollection().ids];
+        save();dismiss();go('accueil',true);break;
       case 'options':
         $('.customize').scrollIntoView({block:'start',behavior:db.prefs.calm?'instant':'smooth'});
         $('.choices [aria-pressed=true]').focus({preventScroll:true});
         break;
       case 'resume': launch(all,2,db.checkpoint); break;
       case 'preset':
-        selection=id<3?[...collections[id].ids]:id===3?[...all]:id===4?shuffle(all).slice(0,4).sort((a,b)=>a-b):[];
+        selection=id<3?[...collections[id].ids]:id===3?[...all]:id===4?shuffle(all).slice(0,4):[];
         updateSelection();
         break;
       case 'select':
-        selection=selection.includes(id)?selection.filter(i=>i!==id):[...selection,id].sort((a,b)=>a-b);
+        selection=selection.includes(id)?selection.filter(i=>i!==id):[...selection,id];
         updateSelection();
         break;
       case 'length': length=id; updateSelection(); break;
@@ -1128,21 +1246,24 @@ function init() {
       case 'nudge': seekTo(run.t+id*0.2); break;
       case 'prev': step(-1); break;
       case 'next': step(1); break;
-      case 'jump': seekTo(run.cues[run.slides.findIndex(s=>s.chapter===id)]+0.001); break;
+      case 'jump': choosePlace(id); break;
       case 'fullscreen':
         (document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())
           .catch(()=>toast('Plein écran indisponible sur cet appareil.'));
         break;
       case 'like': {
-        const name = run.slides[run.index].key;
-        if (db.saved.includes(name)) db.saved=db.saved.filter(k=>k!==name);
-        else db.saved.unshift(name);
-        save();
+        const slide = run.slides[run.index];
+        bookmark(slide,!db.saved.includes(slide.key));
         updateLike();
         break;
       }
       case 'another': result.option=(result.option+1)%result.options.length; bilan(); break;
-      case 'again': launch(result.order,result.count); break;
+      case 'again': launch(result.order,result.count,null,false,false); break;
+      case 'continue': {
+        const start=((db.thread?.last ?? result.order.at(-1))+1)%all.length;
+        const parts=indices(result.order.length).map(i=>(start+i)%all.length);
+        launch(parts,result.count,null,false,true);break;
+      }
       case 'reflect': noteDialog(result.record,'Quelle sera ta prochaine action ?'); break;
       case 'filter': filter=id; listTasks(); break;
       case 'challenge': challenge(key); break;
@@ -1155,13 +1276,13 @@ function init() {
       case 'tab': tab=key; listEntries(); break;
       case 'stars': tab='stars'; go('journal'); break;
       case 'story': openStory(key); break;
+      case 'read-page': readPassage(db.entries[id]); break;
       case 'pin': {
         const keep=!db.saved.includes(key);
-        db.saved=keep?[key,...db.saved]:db.saved.filter(k=>k!==key);
+        bookmark(key.startsWith('l-')?reading[id]:{key},keep);
         target.setAttribute('aria-pressed',keep);
         target.title=keep?'Retirer des favoris':'Garder cette phrase';
         target.setAttribute('aria-label',target.title);
-        save();
         journal();
         break;
       }
@@ -1170,7 +1291,7 @@ function init() {
         modal(chapters[ch].name,scene.map((l,i)=>`<p class="excerpt ${i===beat?'highlight':''}">${esc(l)}</p>`).join(''));
         break;
       }
-      case 'unlike': db.saved=db.saved.filter(k=>k!==key);save();journal();break;
+      case 'unlike': bookmark({key},false);journal();break;
       case 'export': exportJournal();break;
       case 'remove': modal('Supprimer cette entrée ?',`<p>Sa note sera également supprimée.</p><div class="row">${action('dismiss','Annuler')}${action('confirmRemove','Supprimer','trash','danger',`data-id="${id}"`)}</div>`); break;
       case 'confirmRemove': removeEntry(id); break;
@@ -1224,7 +1345,11 @@ function init() {
       db.prefs[el.dataset.pref]=el.checked;
       save();
       applyPrefs();
-      if(page==='parcours') updateSelection();
+      if(page==='parcours') {
+        if (el.dataset.pref==='novel') parcours();
+        else updateSelection();
+      }
+      if(page==='journal' && el.dataset.pref==='novel') journal();
       if(page==='accueil') home();
     }
   });

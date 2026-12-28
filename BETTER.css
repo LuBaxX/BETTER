@@ -496,6 +496,87 @@ button:active:not(:disabled){transform:scale(.97)}
 @media(prefers-reduced-motion:reduce){
   *,:before,:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+/* Collections, long journeys and the vocal cues. */
+.presets{margin-bottom:24px}
+.jump-options{display:none}
+.presets button{display:inline-flex;align-items:center;gap:7px}
+.presets button:last-child{border-color:transparent;background:none;color:var(--sub)}
+.customize{align-self:start;position:sticky;top:24px}
+.scene{min-height:195px}
+.filters .chips{flex:1 1 800px}
+.filters .duration{align-self:flex-start}
+.stage-links.many{position:relative;width:min(45vw,810px);overflow-x:auto;scrollbar-width:thin;scrollbar-color:#adceee77 transparent;justify-content:flex-start;gap:7px}
+.stage-links.many button{width:auto;min-width:40px;flex:1;gap:5px}
+.stage-links.many button i{min-width:9px}
+.lyric-part{color:#d9e7fad1;transition:color .12s,text-shadow .18s}
+.lyric-part.lit{color:white}
+.lyric-part.accent{color:var(--tone);text-shadow:0 0 25px color-mix(in srgb,var(--tone) 40%,transparent),0 2px 6px #000b}
+.calibration{display:flex;gap:9px;justify-content:center;margin-top:8px;font-size:13px;font-weight:650}
+.calibration button{border:1px solid #dfeeff4a;padding:7px 14px;min-height:38px;border-radius:22px;background:#0d183d77}
+.calibration button:hover{border-color:var(--tone)}
+.calibration [data-do=anchor]{background:#9cd8ff1c;color:var(--tone)}
+.mode .toggle{margin-bottom:14px}
+.mode .toggle>span{font:600 17px/1.3 var(--display)}
+.mode .toggle small{font:500 13px/1.45 Manrope,Arial,sans-serif}
+.music.enabled{color:#c7ebff;background:#183650aa;border-color:#95d8ffc2}
+.album .spotify-link{display:inline-flex;align-items:center;gap:6px;margin-left:auto;justify-content:center;min-height:40px;padding:8px 14px;border:1px solid #cde8ff46;color:#d9eeff;border-radius:22px;text-decoration:none;font-size:13px;font-weight:700}
+.album .spotify-link:hover{background:#ffffff12;border-color:var(--blue)}
+.file-actions{display:flex;align-items:center;gap:12px}
+.file-actions .btn{flex:1}
+.mode .track-label{color:var(--blue);font-weight:650}
+.offline-info{margin-bottom:9px}
+.offline-info summary{font-size:14px;color:var(--sub)}
+.offline-info p{font-size:13px}
+dialog[data-kind=music] .btn{white-space:normal}
+@media(max-width:440px){
+  .album{gap:10px}
+  .album .cover{width:44px;height:44px}
+  .album small{font-size:11px}
+  .album .spotify-link{padding:7px 10px;gap:4px}
+  .mode{padding:14px}
+  .mode .toggle{gap:9px}
+  .mode .toggle>span{font-size:16px}
+  .file-actions .btn{padding-inline:10px}
+}
+@media(max-width:380px){
+  .album .cover{display:none}
+  .volume input{min-width:0}
+  .mode .btn{font-size:13px;gap:7px}
+}
+.reader:has(.calibration) #sync-label{height:auto;white-space:normal;min-height:20px}
+.reader:has(.calibration) .line-wrap{padding-block:18px}
+@media(min-width:901px) and (max-height:620px){.customize{position:static}}
+@media(max-width:900px){
+  .customize{position:static}
+  .jump-options{display:flex;position:sticky;bottom:16px;justify-self:center;grid-column:1/-1;z-index:2;min-height:44px;font-size:14px;box-shadow:0 6px 25px #030b1bcc}
+  .jump-options:disabled{visibility:hidden}
+  .scene{min-height:172px}
+}
+@media(max-width:730px){
+  .jump-options{bottom:calc(80px + env(safe-area-inset-bottom))}
+  .stage-links.many{width:calc(100vw - var(--gutter)*2);max-width:100%;margin-inline:auto}
+  .calibration{font-size:12px;gap:5px}
+  .calibration button{padding:7px 9px;min-height:40px}
+  .reader:has(.calibration) .stage{padding-block:15px}
+  .reader:has(.calibration) .line-wrap{min-height:150px;padding-block:18px}
+  .scene{min-height:144px}
+}
+@media(max-width:540px){
+  .explore h2{font-size:clamp(18px,5.6vw,24px)}
+  .explore .section-head{gap:4px}
+  .explore .link{gap:6px}
+  .card-foot{font-size:clamp(16px,4.2vw,21px)}
+  .card-foot>span:first-child{overflow-wrap:anywhere}
+  .chapter-card[data-id="8"] .arrow-ring,.chapter-card[data-id="11"] .arrow-ring{display:none}
+  .presets{margin-bottom:17px}
+}
+@media(max-height:610px) and (orientation:landscape){
+  .reader:has(.calibration) .line-wrap{min-height:70px;padding-block:8px}
+  .reader:has(.calibration) .stage{padding-block:6px}
+  .reader:has(.calibration) #sync-label{display:none}
+  .calibration{margin-top:3px}
+  .calibration button{min-height:31px;padding-block:4px}
+}
 @media(forced-colors:active){
   .hero h1{color:CanvasText}
   .btn,.chapter-card,.circle,.scene{border:1px solid ButtonText}

@@ -1,10 +1,10 @@
-const CACHE = 'better-v3.0.0';
+const CACHE = 'better-v3.1.0';
 const FILES = [
-  './', './index.html', './BETTER.css?v=3', './javascript.js?v=3',
-  './moteur.js', './recits.js', './manifest.json',
+  './', './index.html', './BETTER.css?v=31', './javascript.js?v=31',
+  './moteur.js?v=31', './recits.js?v=31', './manifest.json',
   './Icons/icon-192.png', './Icons/icon-512.png', './coeurs.svg',
   './outfit.ttf', './manrope.ttf', './horizon.webp',
-  './chapter-0.webp', './chapter-1.webp', './chapter-2.webp', './chapter-3.webp'
+  ...Array.from({length:12},(_,i)=>'./chapter-'+i+'.webp')
 ];
 const urls = new Set(FILES.map(f => new URL(f,self.registration.scope).href));
 self.addEventListener('install', event => {

@@ -19,13 +19,31 @@ function init() {
     {name:'Devenir', hook:'Trouver ton rythme', desc:'Poser le premier geste et revenir, même après un jour sans.', color:'#ffc493', icon:'sun'},
     {name:'Évoluer', hook:'Changer de regard', desc:'Explorer une autre piste et essayer ce que tu ne maîtrises pas encore.', color:'#82f0d7', icon:'leaf'},
     {name:'Respecter', hook:'Faire de la place', desc:'Écouter jusqu’au dernier mot, poser tes limites et réparer un faux pas.', color:'#ffb9df', icon:'heart'},
-    {name:'Garder le cap', hook:'Choisir ton attention', desc:'Distinguer ce qui compte du bruit autour et savoir quand faire une pause.', color:'#a1c8ff', icon:'compass'}
+    {name:'Garder le cap', hook:'Choisir ton attention', desc:'Distinguer ce qui compte du bruit autour et savoir quand faire une pause.', color:'#a1c8ff', icon:'compass'},
+    {name:'Oser', desc:'Poser ta question, entrer dans la salle ou proposer une idée, même avec le trac.', color:'#ffb788', icon:'wing'},
+    {name:'Créer', desc:'Détourner un objet familier, un bug ou un trait de travers pour inventer un monde.', color:'#d9b3ff', icon:'brush'},
+    {name:'Rebondir', desc:'Rejouer le moment où ça a coincé et chercher une nouvelle prise.', color:'#9ce3ce', icon:'rise'},
+    {name:'Se connaître', desc:'Remarquer ce qui te ressemble, ce qui te surprend et ce qui a changé.', color:'#ffc7ee', icon:'mirror'},
+    {name:'Se rapprocher', desc:'Retrouver un ami, ouvrir une conversation ou faire une place à quelqu’un.', color:'#ffc699', icon:'people'},
+    {name:'Ralentir', desc:'Faire une vraie pause et retrouver les petits détails qui passent trop vite.', color:'#7ae4ff', icon:'sea'},
+    {name:'Apprendre', desc:'Tester ce que tu as compris et trouver la question qui fera la différence.', color:'#85f7ce', icon:'scope'},
+    {name:'Transmettre', desc:'Partager un geste, une histoire ou l’astuce que tu aurais aimé connaître.', color:'#ffdb87', icon:'gift'}
   ];
   const all = indices(chapters.length);
+  const collections = ['Origines','Élan','Horizons'].map((name,i)=>({name, ids:all.slice(i*4,i*4+4)}));
+  const totalStories = tales.reduce((n,t)=>n+t.stories.length,0);
   const songDuration = 147;
   const spotify = 'https://open.spotify.com/intl-fr/track/1aQVtfrvRqHV4SbTtlCYkE';
   const baseDuration = n => songDuration * n / 24;
   const icons = {
+    wing:'<path d="M22 2 3 10l8 3 3 8 8-19ZM11 13 22 2"/>',
+    brush:'<path d="M10 14c-2-2-5-1-6 2l-2 5c4 1 11-1 8-7Zm-2-1L19 2l3 3-11 11"/>',
+    rise:'<path d="M3 19 10 12l4 4 7-10m-6 0h6v6M3 14l6-6"/>',
+    mirror:'<circle cx="12" cy="12" r="9"/><path d="M12 3a5 5 0 0 1 0 9 5 5 0 0 0 0 9M9 8h.1M15 16h.1"/>',
+    people:'<circle cx="9" cy="8" r="4"/><path d="M2 21v-2a6 6 0 0 1 6-5h2a6 6 0 0 1 6 5v2m1-17a4 4 0 0 1 0 8m1 3a6 6 0 0 1 4 6"/>',
+    sea:'<path d="M2 6q3-3 7 0t7 0 6 0M2 12q3-3 7 0t7 0 6 0M2 18q3-3 7 0t7 0 6 0"/>',
+    scope:'<path d="m3 13 3-2-2-4 13-5 4 9-14 3-1-3m6 3-4 7m5-7 4 7M14 4l3 8"/>',
+    gift:'<path d="M4 13v8h16v-8M2 8h20v5H2Zm10 0v13m0-13C1 8 5-4 12 8c7-12 11 0 0 0Z"/>',
     home:'<path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/>',
     route:'<circle cx="6" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><path d="M15 6H7a3 3 0 0 0 0 6h10a3 3 0 0 1 0 6H9"/>',
     flag:'<path d="M5 22V4m0 0c6-5 9 4 16 0v11c-8 4-10-5-16 0"/>',
@@ -115,17 +133,22 @@ function init() {
     return record;
   }
 
-  let page = '', selection = [...all], length = 2, filter = -1, maxMinutes = 10, tab = 'recents';
+  const nextCollection = () => collections[(db.departures || 0) % collections.length];
+  let page = '', selection = [...nextCollection().ids], length = 2, filter = -1, maxMinutes = 10, tab = 'recents';
   let task = null, timerId, remaining, until, activeTimer = false;
   let run = null, result = null, raf, autoReturn = false, previousPage = 'accueil';
-  let track = null, fileToken = 0, loadingTrack = false, external = false;
-  const durationFor = n => track?.audio.duration || (external ? songDuration : baseDuration(n));
-  const soundName = () => track ? esc(track.name) : 'YARARARA';
+  let track = null, localTrack = null, fileToken = 0, loadingTrack = false, external = false;
+  let storingTrack = false;
+  const scored = () => Boolean(track?.yara || external);
+  const cycleTime = () => track?.capture || external ? songDuration : track?.audio.duration;
+  const durationFor = n => scored() ? cycleTime()*Engine.passes(n) : track?.audio.duration || baseDuration(n);
+  const soundName = () => track ? esc(track.name) : external ? 'Chrono' : 'YARARARA';
   const wave = '<span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>';
   function musicButton() {
     $$('.music').forEach(el => {
       el.innerHTML = `${wave}<span>${soundName()}</span>${icon('down',15)}`;
       el.classList.toggle('enabled',Boolean(track || external));
+      el.setAttribute('aria-label',track?'Musique activée · '+track.name:external?'Musique · Chrono manuel':'Musique · Activer YARARARA');
     });
   }
   function chapterCard(i) {
@@ -151,11 +174,11 @@ function init() {
             ${action('custom','Personnaliser','sliders')}
           </div>
           <div class="meta">${pending ? `<button class="link" data-do="resume">${icon('repeat',16)} Reprendre · ${chapters[pending.ids[Math.floor(pending.index/3)][0]].name} ${icon('right',14)}</button>` :
-            `${icon('clock',15)} ${db.prefs.auto || external || track ? lengthText : 'Lecture libre'}<b></b>4 chapitres<b></b>24 phrases`}</div>
+            `${icon('clock',15)} ${db.prefs.auto || external || track ? lengthText : 'Lecture libre'}<b></b>${nextCollection().name}<b></b>24 phrases`}</div>
         </div>
       </section>
       <section class="explore" aria-labelledby="explore-heading">
-        <div class="section-head"><h2 id="explore-heading">Les chapitres</h2>
+        <div class="section-head"><h2 id="explore-heading">Les ${all.length} chapitres</h2>
           <button type="button" class="link" data-do="random">${icon('shuffle',18)}Au hasard</button>
         </div>
         <div class="cards">${all.map(chapterCard).join('')}</div>
@@ -170,12 +193,16 @@ function init() {
   }
   function parcours() {
     main.innerHTML = `<div class="shell inner">
-      ${heading('Parcours','Ton voyage','Choisis un ou plusieurs chapitres. Les scènes changent à chaque départ.')}
+      ${heading('Parcours','Ton voyage','Choisis une collection de quatre chapitres ou compose ta propre sélection.')}
+      <div class="chips presets" role="group" aria-label="Sélections de chapitres">
+        ${[...collections.map(c=>c.name),'Les 12','Surprise','Tout retirer'].map((name,i)=>`<button data-do="preset" data-id="${i}">${i===4?icon('shuffle',15):''}${name}</button>`).join('')}
+      </div>
       <div class="builder">
         <div class="selection">${all.map(i => `<button class="scene" style="${tint(i)}" data-do="select" data-id="${i}" aria-pressed="${selection.includes(i)}">
           <span class="num">${two(i+1)} ${icon(chapters[i].icon,19)}</span><span class="tick">${icon('check',16)}</span>
           <strong>${chapters[i].name}</strong><span>${chapters[i].desc}</span>
-        </button>`).join('')}</div>
+        </button>`).join('')}
+        <button class="btn primary jump-options" data-do="options"></button></div>
         <section class="surface customize">
           <h2>À ton rythme</h2>
           <fieldset><legend>Récits par chapitre</legend>
@@ -193,8 +220,15 @@ function init() {
     const n = selection.length * length * 3;
     const secs = durationFor(n);
     const auto = db.prefs.auto || external || Boolean(track);
-    $('#recap').textContent = n ? `${selection.length} ${selection.length===1?'chapitre':'chapitres'}   ·   ${n} phrases   ·   ${auto?timeLabel(secs):'Lecture libre'}${auto && secs/n < 3.8 ? ' · Rythme rapide' : ''}` : 'Choisis au moins un chapitre.';
+    const loops = scored() ? Engine.passes(n) : 1;
+    $('#recap').textContent = n ? `${selection.length} ${selection.length===1?'chapitre':'chapitres'}   ·   ${n} phrases   ·   ${auto?timeLabel(secs):'Lecture libre'}${loops>1 ? external ? ' · '+loops+' tours de chrono' : ' · '+loops+' écoutes' : auto && secs/n < 3.8 ? ' · Rythme rapide' : ''}` : 'Choisis au moins un chapitre.';
+    $$('[data-do="preset"]').forEach((el,i)=>{
+      if (i<4) el.setAttribute('aria-pressed',String(selection)===String(collections[i]?.ids || all));
+    });
     $('[data-do="launch"]').disabled = !n;
+    const shortcut=$('[data-do="options"]');
+    shortcut.innerHTML=`${selection.length} ${selection.length===1?'chapitre':'chapitres'} · Continuer ${icon('down',17)}`;
+    shortcut.disabled=!n;
     $$('[data-do="select"]').forEach(btn => btn.setAttribute('aria-pressed',selection.includes(+btn.dataset.id)));
     $$('[data-do="length"]').forEach(btn => btn.setAttribute('aria-pressed',length===+btn.dataset.id));
     const input = $('[data-pref="auto"]',main);
@@ -206,18 +240,37 @@ function init() {
   // Reader. The audio element is the only time source when a file is active.
   function setCues() {
     run.duration = durationFor(run.slides.length);
-    run.cues = timeline(run.slides, run.duration, track?.peaks);
+    const classic = !track && !external && db.prefs.auto && run.slides.length===24;
+    run.score = scored() || classic ? Engine.score(run.slides,cycleTime()) : null;
+    run.cues = run.score?.cues || timeline(run.slides, run.duration, track?.peaks);
+    run.pulse = -1;
+    run.pass = 0;
   }
-  function launch(parts, count, pending = null) {
+  function alignFile() {
+    if (!track) return;
+    run.pass = Math.floor(run.t / cycleTime());
+    const local = run.t - run.pass*cycleTime();
+    track.audio.currentTime = track.capture ? Engine.capture.fileTime(local) : local;
+  }
+  function endPass() {
+    if (!run?.playing || !track) return;
+    const next = (run.pass+1)*cycleTime();
+    if (next >= run.duration-0.01) { finish(); return; }
+    pause();
+    seekTo(next);
+    play();
+  }
+  function launch(parts, count, pending = null, rotate = false) {
     if (!parts.length) return;
     if (loadingTrack) { toast('Lecture du fichier en cours…'); return; }
-    if (track && track.audio.duration < (pending?.ids.length || parts.length * count) * 3 * 2.4) {
+    if (track && !scored() && track.audio.duration < (pending?.ids.length || parts.length * count) * 3 * 2.4) {
       modal('Piste trop courte',`<p>Cette piste laisse moins de 2,4 secondes par phrase. Choisis un voyage plus court ou une autre piste.</p>
         <div class="row">${action('music','Musique','volume','primary')}${action('custom','Parcours','route')}</div>`);
       return;
     }
     const picks = pending || draw(tales,parts,count,db);
     if (!pending) {
+      if (rotate) db.departures = (db.departures || 0)+1;
       db.bags = picks.bags;
       db.recent = picks.recent;
     }
@@ -227,18 +280,20 @@ function init() {
     run = {ids, slides, order, count:ids.length/order.length, index:-1, t:0, playing:false, visited:pending?.visited || []};
     setCues();
     run.t = run.cues[pending?.index || 0];
-    if (track) track.audio.currentTime = run.t;
+    alignFile();
     if (page !== 'bilan' && page !== 'lecture') previousPage = page;
     go('lecture',page === 'bilan');
     if ((db.prefs.auto || track) && !external) play();
   }
 
   function reader() {
+    clearTimeout(toastId);
+    $('#toast').classList.remove('visible');
     main.innerHTML = `<section class="reader" aria-label="Lecture immersive">
       <div class="scenery" aria-hidden="true"></div>
       <div class="read-head">
         <button class="link exit" data-do="exit">${icon('back')}<span>Quitter</span></button>
-        <div class="stage-links">${run.order.map(ch => `<button data-do="jump" data-id="${ch}" title="${chapters[ch].name}" aria-label="Aller au chapitre ${chapters[ch].name}">${two(ch+1)}<i></i></button>`).join('')}</div>
+        <div class="stage-links ${run.order.length>4?'many':''}">${run.order.map(ch => `<button data-do="jump" data-id="${ch}" title="${chapters[ch].name}" aria-label="Aller au chapitre ${chapters[ch].name}">${two(ch+1)}<i></i></button>`).join('')}</div>
         <div class="tools">
           <button type="button" class="music" data-do="music" aria-label="Musique et synchronisation"></button>
           ${document.fullscreenEnabled ? round('fullscreen','expand','Plein écran') : ''}
@@ -258,6 +313,11 @@ function init() {
           ${round('settings','settings','Réglages')}
         </div>
         <div id="sync-label"></div>
+        ${external?`<div class="calibration">
+          <button data-do="nudge" data-id="-1" aria-label="Reculer le texte de 0,2 seconde">− 0,2 s</button>
+          <button data-do="anchor" title="Appuie au départ du passage que tu entends"></button>
+          <button data-do="nudge" data-id="1" aria-label="Avancer le texte de 0,2 seconde">+ 0,2 s</button>
+        </div>`:''}
       </div>
     </section>`;
     run.index = -1;
@@ -302,16 +362,32 @@ function init() {
     db.checkpoint = {ids:run.ids, index, visited:run.visited};
     save();
     const line = $('#current-phrase');
-    line.textContent = text;
+    run.pulse = -1;
+    line.replaceChildren();
+    if (run.score) {
+      const fragments = document.createDocumentFragment();
+      for (const part of run.score.parts[index]) {
+        const el=document.createElement('span');
+        el.textContent=part.text;
+        el.className='lyric-part';
+        fragments.append(el);
+      }
+      line.append(fragments);
+    } else line.textContent = text;
     if (!db.prefs.calm && line.animate) {
       line.getAnimations().forEach(a=>a.cancel());
-      line.animate([{opacity:0,transform:'translateY(12px)',filter:'blur(3px)'},{opacity:1,transform:'none',filter:'none'}],{duration:420,easing:'ease-out'});
+      if (run.score) line.animate([{opacity:.78,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:125,easing:'ease-out'});
+      else line.animate([{opacity:0,transform:'translateY(12px)',filter:'blur(3px)'},{opacity:1,transform:'none',filter:'none'}],{duration:420,easing:'ease-out'});
     }
     $$('.beat i').forEach((el,i) => el.classList.toggle('here',i===beat));
     $$('[data-do="jump"]').forEach(el => {
       const ch = +el.dataset.id;
       el.setAttribute('aria-current',ch===chapter?'step':'false');
       el.classList.toggle('past',run.order.indexOf(ch)<run.order.indexOf(chapter));
+      if (ch===chapter && run.order.length>4) {
+        const bar=el.parentElement;
+        bar.scrollLeft=el.offsetLeft-(bar.clientWidth-el.offsetWidth)/2;
+      }
     });
     $('[data-do="prev"]').disabled = index === 0;
     const next = $('[data-do="next"]');
@@ -330,7 +406,33 @@ function init() {
     btn.title = saved ? 'Retirer des favoris' : 'Garder cette phrase';
     btn.setAttribute('aria-label',btn.title);
   }
+  const anchors = [[0,'Premier vers'],[15,'Premier refrain'],[27,'Reprise'],[44,'Dernier pont'],[48,'Refrain final']]
+    .map(([i,label])=>[Engine.vocals[i],label]);
+  function updateVerse() {
+    if (!run.score) return;
+    const i=indexAt(run.score.pulses,run.t);
+    if (run.pulse===i) return;
+    run.pulse=i;
+    const parts=run.score.parts[run.index];
+    $$('.lyric-part').forEach((el,k)=>{
+      const active=parts[k].at<=run.t;
+      el.classList.toggle('lit',active);
+      el.classList.toggle('accent',active && (!parts[k+1] || parts[k+1].at>run.t));
+    });
+    const dot=$('.beat .here');
+    if (!db.prefs.calm && dot?.animate) {
+      dot.animate([{transform:'scale(1.25)',boxShadow:'0 0 16px var(--tone)'},{transform:'scale(1)',boxShadow:'0 0 0 transparent'}],{duration:370,easing:'ease-out'});
+    }
+    if (external) {
+      const t=run.t%songDuration;
+      const [at,label]=anchors.find(([a])=>a+6>t) || anchors.at(-1);
+      const button=$('[data-do="anchor"]');
+      button.dataset.at=String(at+Math.floor(run.t/songDuration)*songDuration);
+      button.textContent=label+' · '+clock(at);
+    }
+  }
   function updateProgress() {
+    updateVerse();
     const seek = $('#seek');
     seek.value = run.t;
     seek.style.setProperty('--progress', (run.t / run.duration * 100) + '%');
@@ -349,16 +451,28 @@ function init() {
     btn.setAttribute('aria-label',btn.title);
     document.body.classList.toggle('playing',run.playing);
     $('#sync-label').textContent = external
-      ? (run.playing ? 'Chrono Spotify · Ajuste le curseur pour recaler.' : 'Lance Spotify, puis appuie sur lecture ici.')
-      : track ? `Synchro locale · ${track.name}` : run.playing ? '' : 'À ton rythme · Utilise les flèches pour avancer.';
+      ? (run.playing ? 'Chrono · Touche le nom d’un passage pour recaler le texte.' : run.t<1 ? 'Lance le chrono ou touche « Premier vers » au début du chant.' : 'Chrono en pause · Utilise les boutons pour ajuster le texte.')
+      : track?.yara ? (track.capture?'Synchro des vers · Capture locale':'Synchro des vers · YARARARA') : track ? `Synchro locale · ${track.name}` : run.playing ? '' : 'À ton rythme · Utilise les flèches pour avancer.';
   }
   function position() {
-    return track ? track.audio.currentTime : (performance.now()-run.start)/1000;
+    if (!track) return (performance.now()-run.start)/1000;
+    let t=track.audio.currentTime;
+    if (track.capture) {
+      const rec=Engine.capture;
+      if(t>=rec.start+rec.splice && t<rec.start+rec.splice+rec.skip-0.001) {
+        // The two takes overlap. Skip the pause and the repeated passage.
+        t=rec.fileTime(rec.splice)+Math.min(.1,t-rec.start-rec.splice);
+        track.audio.currentTime=t;
+      }
+      t=rec.songTime(t);
+    }
+    return run.pass*cycleTime()+clamp(t,0,cycleTime());
   }
   function frame() {
     if (!run?.playing) return;
     run.t = Math.min(position(),run.duration);
-    if (run.t >= run.duration || track?.audio.ended) { finish(); return; }
+    if (track && (track.audio.ended || run.t >= (run.pass+1)*cycleTime())) { endPass(); return; }
+    if (run.t >= run.duration) { finish(); return; }
     updateSlide(indexAt(run.cues,run.t));
     updateProgress();
     raf = requestAnimationFrame(frame);
@@ -372,7 +486,7 @@ function init() {
       track.audio.play().catch(err=>{
         if (run===session && run.playing && err.name!=='AbortError') {
           pause();
-          toast('Lecture impossible. Vérifie le fichier ou passe en mode silencieux.');
+          toast(err.name==='NotAllowedError'?'Appuie sur Lecture pour démarrer la musique.':'Lecture impossible. Vérifie le fichier ou passe en mode silencieux.');
         }
       });
     }
@@ -391,7 +505,7 @@ function init() {
     if (!run) return;
     run.t = clamp(time,0,run.duration-0.01);
     run.start = performance.now() - 1000 * run.t;
-    if (track) track.audio.currentTime = run.t;
+    alignFile();
     updateSlide(indexAt(run.cues,run.t));
     updateProgress();
   }
@@ -530,7 +644,7 @@ function init() {
     return {ch,text:tales[ch].stories[story][beat],scene:tales[ch].stories[story],beat};
   };
   function journal() {
-    const stats = [[db.voyages,'Voyages complets'],[`${db.visited.length} / 96`,'Récits lus'],[db.completed,'Défis relevés'],[db.saved.length,'Favoris']];
+    const stats = [[db.voyages,'Voyages complets'],[`${db.visited.length} / ${totalStories}`,'Récits lus'],[db.completed,'Défis relevés'],[db.saved.length,'Favoris']];
     main.innerHTML = `<div class="shell inner">
       <div class="section-head journal-head">
         ${heading('Journal','Ton chemin',storageOK?'Ces souvenirs restent dans ce navigateur.':'Stockage indisponible. Tes souvenirs restent dans cet onglet.')}
@@ -656,12 +770,13 @@ function init() {
       ${toggle('Grand texte','large',db.prefs.large,'Agrandit les phrases pendant la lecture.')}
       </div>
       <details><summary>Comment jouer ?</summary>
-        <p>Commencer lance les quatre chapitres. Choisis une image pour découvrir un seul thème, ou compose ton voyage dans Parcours.</p>
+        <p>Commencer alterne entre trois collections de quatre chapitres. Choisis une image pour découvrir un seul thème, ou compose ton voyage dans Parcours.</p>
         <p>En lecture, balaie le texte ou utilise les flèches du clavier. Espace lance ou met en pause. Le cœur garde la phrase dans ton journal. Échap quitte la lecture.</p>
         <p>Quitter garde ta position. Un nouveau départ la remplace. Une fois la lecture terminée, tu peux choisir un défi concret.</p>
       </details>
       <details><summary>À propos de BETTER</summary>
         <p>Le progrès peut ressembler à une page raturée, à des excuses sincères ou à un peu de repos. À toi de décider du prochain pas.</p>
+        <h3>3.1 · Décembre 2026</h3><p>Douze paysages, ${totalStories} récits et ${challengeList.length} défis. Les phrases s’éclairent au fil des vers de YARARARA.</p>
         <h3>3.0 · Décembre 2026</h3><p>Quatre paysages, 96 récits, 40 défis, un journal et un lecteur synchronisé.</p>
         <h3>2.0 · Automne 2026</h3><p>Les quatre thèmes se rejoignent dans une lecture continue de 48 phrases. YARARARA accompagne le voyage.</p>
         <h3>1.1 et 1.2 · Août 2026</h3><p>Les phrases sont réorganisées, l’introduction évolue et la première recommandation musicale arrive.</p>
@@ -669,68 +784,160 @@ function init() {
         <p>Typographies <a href="outfit-OFL.txt" target="_blank" rel="noopener">Outfit</a> et <a href="manrope-OFL.txt" target="_blank" rel="noopener">Manrope</a>.</p>
       </details>
       <details><summary>Mes données</summary>
-        <p>Sur ce navigateur uniquement, BETTER conserve ta progression, tes favoris, tes notes et tes réglages. Ton fichier audio reste en mémoire jusqu’au retrait ou au rechargement.</p>
+        <p>BETTER conserve ta progression, tes favoris, tes notes et tes réglages dans ce navigateur. Ton fichier reste dans cet onglet, sauf si tu choisis de le mémoriser. « Tout effacer » supprime aussi la copie mémorisée.</p>
         <div class="row">${action('export','Exporter','download')}${action('wipe','Tout effacer','trash','danger',run?'disabled':'')}</div>
         ${run?'<p>Quitte la lecture pour effacer tes données.</p>':''}
       </details>`, 'settings');
   }
   function music() {
+    const file = localTrack;
+    const busy = loadingTrack || storingTrack;
+    const lock = busy ? 'disabled' : '';
     modal('Musique',`<div class="album">
       <div class="cover">${wave}</div><div><h3>YARARARA</h3><small>AnythingBecomeMoe · 2 min 27</small></div>
-      <a class="circle" href="${spotify}" target="_blank" rel="noopener noreferrer" aria-label="Ouvrir YARARARA sur Spotify">${icon('diagonal')}</a>
+      <a class="spotify-link" href="${spotify}" target="_blank" rel="noopener noreferrer" aria-label="Écouter YARARARA sur Spotify">Spotify ${icon('diagonal',15)}</a>
       </div>
       <section class="mode ${track?'selected':''}">
-        <h3>${track?'Piste connectée':'Synchronisation automatique'}</h3>
-        ${track?`<p class="track-label">${soundName()} · ${clock(track.audio.duration)}</p>
+        ${toggle(!file || file.yara?'Activer YARARARA':'Activer la musique','localPlay',Boolean(track),'La musique démarre avec chaque voyage.')}
+        ${file?`<p class="track-label">${esc(file.name)} · ${clock(file.capture?songDuration:file.audio.duration)}</p>
           <div class="volume">${icon('volume',18)}<input type="range" min="0" max="1" step="0.01" value="${db.prefs.volume}" id="volume" aria-label="Volume"></div>
-          <p>La lecture suit le fichier${track.peaks?' et ses accents sonores':''}. Il reste sur ton appareil.</p>`:
-          '<p>Choisis ton fichier de YARARARA ou un autre morceau. Le texte suivra la lecture, même après une pause ou un saut.</p>'}
-        ${action('file',loadingTrack?'Analyse en cours…':track?'Changer de fichier':'Choisir un fichier audio','upload','glass wide',loadingTrack?'disabled':'')}
+          <p>${file.capture?'La coupure et le passage répété de la capture sont sautés.':file.yara?'Le texte s’éclaire au départ des vers.':'La lecture suit le fichier'+(file.peaks?' et ses accents sonores':'')+'.'}</p>
+          ${!file.capture && Math.abs(file.audio.duration-songDuration)<=2 ? toggle('Vers de YARARARA','lyrics',file.yara,'Pour la version de 2 min 27.') : ''}
+          ${toggle('Mémoriser ce fichier','rememberTrack',Boolean(db.prefs.audioStored),
+            'Copie locale '+(file.video?'de toute la vidéo':'du fichier')+' dans ce navigateur'+(location.hostname?' pour '+esc(location.hostname):'')+'. Aucun envoi.')}
+          <div class="file-actions">${action('file',busy?'En cours…':'Changer de fichier','upload','glass',lock)}${round('removeFile','trash','Retirer le fichier de BETTER',lock)}</div>`:
+          `<p>Choisis un fichier audio que tu peux utiliser ou ta capture MP4. Il reste sur ton appareil.</p>
+           ${action('file',loadingTrack?'Analyse en cours…':'Choisir un fichier','upload','primary wide',lock)}`}
         <div id="audio-error" role="alert"></div>
       </section>
       <section class="mode ${external?'selected':''}">
-        <h3>Avec Spotify · Calage manuel</h3>
-        <p><a href="${spotify}" target="_blank" rel="noopener noreferrer">Ouvre YARARARA ${icon('diagonal',13)}</a>, puis démarre le chrono du voyage à la même seconde. Le curseur permet de recaler le texte. BETTER ne contrôle pas Spotify.</p>
-        ${action('external',external?'Chrono activé · Recaler':'Utiliser le chrono de 2 min 27','clock','glass wide')}
+        <h3>Chrono manuel</h3>
+        <p>Sans fichier, cale le texte toi-même avec « Premier vers ». Le chrono ne lance aucun son.</p>
+        ${action('external',external?'Chrono activé · Recaler':'Utiliser le chrono de 2 min 27','clock','glass wide',lock)}
       </section>
-      ${track || external ? action('silence','Continuer sans musique','mute','glass wide'):action('dismiss','Continuer sans musique','mute','plain wide')}`, 'music');
+      <details class="offline-info"><summary>Écouter hors connexion</summary>
+       <p>Pour écouter le titre dans Spotify avec Premium, ajoute-le à une playlist et télécharge-la dans l’appli. BETTER ne peut pas importer ce téléchargement. <a href="https://support.spotify.com/fr/article/listen-offline/" rel="noopener noreferrer" target="_blank">Aide Spotify ${icon('diagonal',13)}</a></p>
+      </details>
+      ${track || external ? action('silence','Continuer sans musique','mute','plain wide',lock):action('dismiss','Continuer sans musique','mute','plain wide')}`, 'music');
+    if(busy) $$('.toggle input',panel).forEach(el=>el.disabled=true);
   }
-  function changeMusic(next, useTimer) {
+  // Only an explicit opt-in stores a local file. No request is made to
+  // Spotify or any remote host to start a journey.
+  function localFileStore(operation, record) {
+    return new Promise((resolve,reject)=>{
+      const request=indexedDB.open('better.audio.v1',1);
+      request.onupgradeneeded=()=>request.result.createObjectStore('selection');
+      request.onerror=()=>reject(request.error);
+      request.onsuccess=()=>{
+        const database=request.result;
+        try {
+          const tx=database.transaction('selection',operation==='get'?'readonly':'readwrite');
+          const files=tx.objectStore('selection');
+          const job=operation==='get'?files.get('track'):operation==='put'?files.put(record,'track'):files.delete('track');
+          tx.oncomplete=()=>resolve(job.result);
+          tx.onabort=()=>reject(tx.error);
+        } catch(e) { reject(e); }
+        finally { database.close(); }
+      };
+    });
+  }
+  function showFileError(message) {
+    if(panel.open && panel.dataset.kind==='music') $('#audio-error').textContent=message;
+    else toast(message);
+  }
+  async function rememberFile(on) {
+    if (!localTrack || storingTrack || loadingTrack) return;
+    storingTrack=true;
+    music();
+    let problem='';
+    try {
+      if(on && !storageOK) throw new Error();
+      await localFileStore(on?'put':'delete',on?{file:localTrack.file}:undefined);
+      db.prefs.audioStored=on;
+      db.prefs.audioEnabled=on && Boolean(track);
+      db.prefs.audioVerses=on && localTrack.yara;
+      save();
+      if(on && !storageOK) {
+        await localFileStore('delete');
+        db.prefs.audioStored=false;
+        throw new Error();
+      }
+    } catch {
+      problem=on?'Stockage local indisponible. Le fichier reste utilisable dans cet onglet.':'Impossible de retirer la copie locale. Réessaie depuis ce navigateur.';
+    } finally {
+      storingTrack=false;
+      if (panel.open && panel.dataset.kind==='music') music();
+      if (problem) showFileError(problem);
+    }
+  }
+  async function forgetFile(wipe=false) {
+    if(storingTrack) return;
     fileToken++;
     loadingTrack=false;
-    const old = track;
-    if (old) {
-      old.audio.pause();
-      old.audio.onended = null;
-      old.audio.onerror = null;
-      old.audio.removeAttribute('src');
-      URL.revokeObjectURL(old.url);
-    }
+    storingTrack=true;
+    try {
+      if (db.prefs.audioStored) await localFileStore('delete');
+      if (localTrack) release(localTrack);
+      localTrack=null;
+      db.prefs.audioStored=db.prefs.audioEnabled=db.prefs.audioVerses=false;
+      if(wipe) {
+        track=null;
+        external=false;
+        db=defaults();result=null;tab='recents';selection=[...nextCollection().ids];length=2;
+        save();applyPrefs();dismiss();go('accueil',true);toast('Données effacées.');
+      } else {
+        save();
+        changeMusic(null,external);
+        toast('Fichier retiré de BETTER.');
+      }
+    } catch {
+      if(wipe) dismiss();
+      showFileError('La copie locale n’a pas pu être retirée. Réessaie dans tes réglages.');
+    } finally { storingTrack=false; }
+  }
+  function release(old) {
+    old.audio.pause();
+    old.audio.onended = null;
+    old.audio.onerror = null;
+    old.audio.removeAttribute('src');
+    URL.revokeObjectURL(old.url);
+  }
+  function changeMusic(next, useTimer, stay=false) {
+    fileToken++;
+    loadingTrack=false;
+    track?.audio.pause();
+    if (next && localTrack && next!==localTrack) release(localTrack);
+    if (next) localTrack=next;
     const ratio = run ? run.t / run.duration : 0;
     track=next;
     external=useTimer;
+    if(db.prefs.audioStored) {
+      db.prefs.audioEnabled=Boolean(track);
+      save();
+    }
     if (track) {
       track.audio.volume=db.prefs.volume;
-      track.audio.onended=()=>{ if (run?.playing) finish(); };
+      track.audio.onended=endPass;
       track.audio.onerror=()=>{ if (run) pause(); toast('Erreur de lecture. Choisis un autre fichier audio.'); };
     }
     if (run) {
       setCues();
       run.t=Math.min(run.duration-0.01,ratio*run.duration);
-      if (track) track.audio.currentTime = run.t;
+      alignFile();
       reader();
     } else refresh();
     musicButton();
+    if (stay) {music();return;}
     dismiss(false);
     if (run && !external && (track || db.prefs.auto)) play();
   }
-  async function loadFile(file) {
-    if (!file) return;
+  async function loadFile(file, restoring=false) {
+    if (!file || storingTrack) return;
     const token=++fileToken;
     const url=URL.createObjectURL(file);
     const audio=new Audio();
     loadingTrack=true;
-    music();
+    if (!restoring) music();
     try {
       await new Promise((resolve,reject)=>{
         const timeout=setTimeout(()=>reject(new Error('Lecture trop longue. Essaie un autre fichier.')),14000);
@@ -740,26 +947,73 @@ function init() {
         audio.src=url;
       });
       if (!Number.isFinite(audio.duration) || audio.duration < 8) throw new Error('Choisis un morceau d’au moins 8 secondes avec une durée lisible.');
-      if (run && audio.duration/run.slides.length<2.4) throw new Error('Cette piste est trop courte pour le voyage en cours.');
+      const capture = /\.mp4$/i.test(file.name) && file.size===22371289 && Math.abs(audio.duration-199.431)<0.15;
+      const yara = capture || (Math.abs(audio.duration-songDuration)<=2 && (restoring?db.prefs.audioVerses:/yara[\s_-]*ra[\s_-]*ra|ヤラララ/i.test(file.name)));
+      if (run && !yara && audio.duration/run.slides.length<2.4) throw new Error('Cette piste est trop courte pour le voyage en cours.');
       let peaks = null;
-      if (window.OfflineAudioContext && file.size<45000000 && audio.duration<=600) {
+      if (!capture && window.OfflineAudioContext && file.size<45000000 && audio.duration<=600) {
         try {
           const context = new OfflineAudioContext(1,1,16000);
           peaks = Engine.attacks(await context.decodeAudioData(await file.arrayBuffer()));
         } catch { /* Playback time remains authoritative if analysis is unavailable. */ }
       }
-      if (!panel.open || panel.dataset.kind!=='music' || token!==fileToken) return;
-      changeMusic({url,audio,peaks,name:file.name.replace(/\.[^.]+$/,'') || 'Ma piste'}, false);
-      toast(run?'Lecture synchronisée.':'Piste prête. Lance ton voyage.');
+      if (token!==fileToken || (!restoring && (!panel.open || panel.dataset.kind!=='music'))) return;
+      const next={url,audio,file,peaks,yara,capture,video:file.type.startsWith('video/') || /\.mp4$/i.test(file.name),name:capture?'YARARARA · Capture':file.name.replace(/\.[^.]+$/,'') || 'Ma piste'};
+      if(restoring) {
+        loadingTrack=false;
+        localTrack=next;
+        if(db.prefs.audioEnabled && !run && !external) {
+          track=next;
+          track.audio.volume=db.prefs.volume;
+          track.audio.onended=endPass;
+          track.audio.onerror=()=>{ if(run)pause();toast('Fichier illisible. Choisis une autre piste.'); };
+          if(page==='accueil'||page==='parcours')refresh();
+          musicButton();
+        }
+        if(panel.open && panel.dataset.kind==='music')music();
+        return;
+      }
+      // Replacing a file never silently saves the new selection.
+      if (db.prefs.audioStored) {
+        await localFileStore('delete');
+        db.prefs.audioStored=db.prefs.audioEnabled=db.prefs.audioVerses=false;
+        save();
+        if(token!==fileToken || !panel.open || panel.dataset.kind!=='music') return;
+      }
+      changeMusic(next,false);
+      toast(yara?'YARARARA · Synchro des vers activée.':run?'Lecture synchronisée.':'Piste prête. Lance ton voyage.');
     } catch (error) {
-      if (panel.open && token===fileToken && $('#audio-error')) {
+      if (restoring && token===fileToken) {
+        loadingTrack=false;
+        if(panel.open && panel.dataset.kind==='music') music();
+        showFileError('Fichier indisponible. Choisis-le de nouveau ou efface la copie dans Réglages.');
+      } else if (panel.open && token===fileToken && $('#audio-error')) {
         loadingTrack=false;
         music();
         $('#audio-error').textContent=error.message;
       }
     } finally {
-      if (track?.url!==url) URL.revokeObjectURL(url);
+      if (localTrack?.url!==url) URL.revokeObjectURL(url);
       if (token===fileToken) loadingTrack=false;
+    }
+  }
+  async function restoreFile() {
+    const token=++fileToken;
+    loadingTrack=true;
+    try {
+      const record=await localFileStore('get');
+      if (fileToken!==token) return;
+      if (!record?.file) {
+        db.prefs.audioStored=db.prefs.audioEnabled=db.prefs.audioVerses=false;
+        save();
+        throw new Error();
+      }
+      await loadFile(record.file,true);
+    } catch {
+      if(fileToken!==token) return;
+      loadingTrack=false;
+      if(panel.open && panel.dataset.kind==='music')music();
+      showFileError('Fichier local indisponible. Sélectionne à nouveau ta musique.');
     }
   }
 
@@ -805,13 +1059,21 @@ function init() {
     if (!target || target.disabled) return;
     const id=+target.dataset.id, key=target.dataset.key;
     switch(target.dataset.do) {
-      case 'begin': launch(all,2); break;
+      case 'begin': launch(nextCollection().ids,2,null,true); break;
       case 'custom': go('parcours'); break;
       case 'random': launch(shuffle(all).slice(0,1),4); break;
       case 'chapter': launch([id],4); break;
+      case 'options':
+        $('.customize').scrollIntoView({block:'start',behavior:db.prefs.calm?'instant':'smooth'});
+        $('.choices [aria-pressed=true]').focus({preventScroll:true});
+        break;
       case 'resume': launch(all,2,db.checkpoint); break;
+      case 'preset':
+        selection=id<3?[...collections[id].ids]:id===3?[...all]:id===4?shuffle(all).slice(0,4).sort((a,b)=>a-b):[];
+        updateSelection();
+        break;
       case 'select':
-        selection=selection.includes(id)?selection.filter(i=>i!==id):[...selection,id].sort();
+        selection=selection.includes(id)?selection.filter(i=>i!==id):[...selection,id].sort((a,b)=>a-b);
         updateSelection();
         break;
       case 'length': length=id; updateSelection(); break;
@@ -819,6 +1081,7 @@ function init() {
       case 'settings': settings(); break;
       case 'music': music(); break;
       case 'file': $('#audio-file').click(); break;
+      case 'removeFile': forgetFile(); break;
       case 'silence': changeMusic(null,false); break;
       case 'external':
         changeMusic(null,true);
@@ -827,6 +1090,8 @@ function init() {
       case 'dismiss': dismiss(); break;
       case 'exit': go(previousPage,true); break;
       case 'toggle': run.playing?pause():play(); break;
+      case 'anchor': seekTo(+target.dataset.at); play(); break;
+      case 'nudge': seekTo(run.t+id*0.2); break;
       case 'prev': step(-1); break;
       case 'next': step(1); break;
       case 'jump': seekTo(run.cues[run.slides.findIndex(s=>s.chapter===id)]+0.001); break;
@@ -875,18 +1140,15 @@ function init() {
       case 'export': exportJournal();break;
       case 'remove': modal('Supprimer cette entrée ?',`<p>Sa note sera également supprimée.</p><div class="row">${action('dismiss','Annuler')}${action('confirmRemove','Supprimer','trash','danger',`data-id="${id}"`)}</div>`); break;
       case 'confirmRemove': removeEntry(id); break;
-      case 'wipe': modal('Effacer tes données ?',`<p>Cette action efface le journal, les favoris, la progression et les réglages de BETTER dans ce navigateur.</p><div class="row">${action('dismiss','Annuler')}${action('confirmWipe','Tout effacer','trash','danger')}</div>`);break;
-      case 'confirmWipe':
-        db=defaults();result=null;tab='recents';selection=[...all];length=2;
-        save();applyPrefs();dismiss();go('accueil',true);toast('Données effacées.');
-        break;
+      case 'wipe': modal('Effacer tes données ?',`<p>Cette action efface le journal, les favoris, la progression, les réglages et toute copie musicale mémorisée par BETTER dans ce navigateur.</p><div class="row">${action('dismiss','Annuler')}${action('confirmWipe','Tout effacer','trash','danger')}</div>`);break;
+      case 'confirmWipe': forgetFile(true);break;
     }
   });
   document.addEventListener('input',event=>{
     const el=event.target;
     if (el.id==='seek') seekTo(+el.value);
     if (el.id==='note') el.setCustomValidity('');
-    if (el.id==='volume' && track) {track.audio.volume=+el.value;db.prefs.volume=+el.value;save();}
+    if (el.id==='volume' && localTrack) {localTrack.audio.volume=+el.value;db.prefs.volume=+el.value;save();}
   });
   document.addEventListener('change',event=>{
     const el=event.target;
@@ -896,7 +1158,35 @@ function init() {
       el.value='';
       loadFile(file);
     }
-    if(el.dataset.pref) {
+    if(el.dataset.pref==='rememberTrack') {
+      rememberFile(el.checked);
+    } else if (el.dataset.pref==='localPlay') {
+      if(el.checked && !localTrack) {
+        el.checked=false;
+        $('#audio-file').click();
+      } else if (el.checked && run && !localTrack.yara && localTrack.audio.duration/run.slides.length<2.4) {
+        el.checked=false;
+        showFileError('Cette piste est trop courte pour le voyage en cours.');
+      } else {
+        changeMusic(el.checked?localTrack:null,false,true);
+      }
+    } else if(el.dataset.pref==='lyrics' && localTrack) {
+      if (!el.checked && run && track && track.audio.duration/run.slides.length<2.4) {
+        el.checked=true;
+        showFileError('Choisis un voyage plus court pour désactiver la synchro des vers.');
+        return;
+      }
+      const ratio=run?run.t/run.duration:0;
+      localTrack.yara=el.checked;
+      if(db.prefs.audioStored){db.prefs.audioVerses=el.checked;save();}
+      if (run && track) {
+        setCues();
+        run.t=Math.min(run.duration-.01,ratio*run.duration);
+        alignFile();
+        reader();
+      } else if(!run) refresh();
+      music();
+    } else if(el.dataset.pref) {
       db.prefs[el.dataset.pref]=el.checked;
       save();
       applyPrefs();
@@ -934,6 +1224,7 @@ function init() {
   $('#dust').innerHTML = indices(40).map(()=>`<i style="left:${Math.random()*99}%;top:${8+Math.random()*80}%;animation-delay:-${Math.random()*14}s;animation-duration:${7+Math.random()*7}s"></i>`).join('');
   applyPrefs();
   route();
+  if(db.prefs.audioStored) restoreFile();
   if (!storageOK) toast('Stockage indisponible. Tes souvenirs restent dans cet onglet.');
   if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
     navigator.serviceWorker.register('./service-worker.js').catch(()=>console.warn('BETTER · Mode hors ligne indisponible.'));

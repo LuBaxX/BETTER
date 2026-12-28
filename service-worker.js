@@ -1,7 +1,7 @@
-const CACHE = 'better-v3.1.0';
+const CACHE = 'better-v3.2.0';
 const FILES = [
-  './', './index.html', './BETTER.css?v=31', './javascript.js?v=31',
-  './moteur.js?v=31', './recits.js?v=31', './manifest.json',
+  './', './index.html', './BETTER.css?v=32', './javascript.js?v=32',
+  './moteur.js?v=32', './recits.js?v=32', './manifest.json',
   './Icons/icon-192.png', './Icons/icon-512.png', './coeurs.svg',
   './outfit.ttf', './manrope.ttf', './horizon.webp',
   ...Array.from({length:12},(_,i)=>'./chapter-'+i+'.webp')

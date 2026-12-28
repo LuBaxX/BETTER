@@ -34,7 +34,8 @@ function init() {
   const totalStories = tales.reduce((n,t)=>n+t.stories.length,0);
   const songDuration = 147;
   const spotify = 'https://open.spotify.com/intl-fr/track/1aQVtfrvRqHV4SbTtlCYkE';
-  const baseDuration = n => songDuration * n / 24;
+  const pace = fast => fast ? 3 : 1;
+  const minTime = fast => fast ? 1.65 : 2.4;
   const icons = {
     wing:'<path d="M22 2 3 10l8 3 3 8 8-19ZM11 13 22 2"/>',
     brush:'<path d="M10 14c-2-2-5-1-6 2l-2 5c4 1 11-1 8-7Zm-2-1L19 2l3 3-11 11"/>',
@@ -99,7 +100,7 @@ function init() {
   const storageKey = 'better.journey.3';
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   function defaults() {
-    return {prefs:{auto:true, calm:motion.matches, large:false, volume:0.66}, bags:{}, recent:{}, saved:[], entries:[], visited:[], voyages:0, completed:0, checkpoint:null};
+    return {prefs:{auto:true, fast:true, calm:motion.matches, large:false, volume:0.66}, bags:{}, recent:{}, saved:[], entries:[], visited:[], voyages:0, completed:0, checkpoint:null};
   }
   let db = defaults(), storageOK = true;
   try {
@@ -141,7 +142,11 @@ function init() {
   let storingTrack = false;
   const scored = () => Boolean(track?.yara || external);
   const cycleTime = () => track?.capture || external ? songDuration : track?.audio.duration;
-  const durationFor = n => scored() ? cycleTime()*Engine.passes(n) : track?.audio.duration || baseDuration(n);
+  function durationFor(n,fast=db.prefs.fast) {
+    if (fast && (!track || scored())) return Engine.fastTime(n,cycleTime());
+    if (scored()) return cycleTime()*Engine.passes(n);
+    return track?.audio.duration || songDuration*n/24;
+  }
   const soundName = () => track ? esc(track.name) : external ? 'Chrono' : 'YARARARA';
   const wave = '<span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>';
   function musicButton() {
@@ -162,7 +167,8 @@ function init() {
 
   function home() {
     const pending = db.checkpoint;
-    const lengthText = timeLabel(durationFor(24));
+    const n = 24 * pace(db.prefs.fast);
+    const lengthText = timeLabel(durationFor(n));
     main.innerHTML = `<div class="shell home">
       <section class="hero" aria-labelledby="hero-title">
         <div class="hero-copy">
@@ -174,7 +180,7 @@ function init() {
             ${action('custom','Personnaliser','sliders')}
           </div>
           <div class="meta">${pending ? `<button class="link" data-do="resume">${icon('repeat',16)} Reprendre · ${chapters[pending.ids[Math.floor(pending.index/3)][0]].name} ${icon('right',14)}</button>` :
-            `${icon('clock',15)} ${db.prefs.auto || external || track ? lengthText : 'Lecture libre'}<b></b>${nextCollection().name}<b></b>24 phrases`}</div>
+            `${icon('clock',15)} ${db.prefs.auto || external || track ? lengthText : 'Lecture libre'}<b></b>${nextCollection().name}<b></b>${n} phrases`}</div>
         </div>
       </section>
       <section class="explore" aria-labelledby="explore-heading">
@@ -207,7 +213,10 @@ function init() {
           <h2>À ton rythme</h2>
           <fieldset><legend>Récits par chapitre</legend>
           <div class="choices">${[[1,'Éclair'],[2,'Classique'],[4,'Intense']].map(([n,label])=>`<button data-do="length" data-id="${n}" aria-pressed="${length===n}">${label}<small>${n} ${n===1?'récit':'récits'}</small></button>`).join('')}</div></fieldset>
-          ${toggle('Lecture automatique','auto',db.prefs.auto,'Mets sur pause à tout moment.')}
+          <div class="reading-options">
+            ${toggle('Rythme vif ×3','fast',db.prefs.fast,'Désactive pour les récits plus longs.')}
+            ${toggle('Lecture automatique','auto',db.prefs.auto,'Mets sur pause à tout moment.')}
+          </div>
           <button class="sound-row" data-do="music">${wave}<span>${track?soundName():external?'YARARARA · chrono':'Choisir la musique'}</span>${icon('right',17)}</button>
           <div id="recap" aria-live="polite"></div>
           ${action('launch','Lancer le voyage','play','primary wide')}
@@ -217,11 +226,13 @@ function init() {
     updateSelection();
   }
   function updateSelection() {
-    const n = selection.length * length * 3;
+    const multiplier = pace(db.prefs.fast);
+    const n = selection.length * length * 3 * multiplier;
     const secs = durationFor(n);
     const auto = db.prefs.auto || external || Boolean(track);
-    const loops = scored() ? Engine.passes(n) : 1;
-    $('#recap').textContent = n ? `${selection.length} ${selection.length===1?'chapitre':'chapitres'}   ·   ${n} phrases   ·   ${auto?timeLabel(secs):'Lecture libre'}${loops>1 ? external ? ' · '+loops+' tours de chrono' : ' · '+loops+' écoutes' : auto && secs/n < 3.8 ? ' · Rythme rapide' : ''}` : 'Choisis au moins un chapitre.';
+    const loops = scored() ? Engine.passes(n,db.prefs.fast) : 1;
+    const repeat = loops>1 ? (external ? ' · Chrono en boucle' : ' · Piste en boucle') : '';
+    $('#recap').textContent = n ? `${selection.length} ${selection.length===1?'chapitre':'chapitres'}   ·   ${n} phrases   ·   ${auto?timeLabel(secs):'Lecture libre'}${repeat}` : 'Choisis au moins un chapitre.';
     $$('[data-do="preset"]').forEach((el,i)=>{
       if (i<4) el.setAttribute('aria-pressed',String(selection)===String(collections[i]?.ids || all));
     });
@@ -230,7 +241,12 @@ function init() {
     shortcut.innerHTML=`${selection.length} ${selection.length===1?'chapitre':'chapitres'} · Continuer ${icon('down',17)}`;
     shortcut.disabled=!n;
     $$('[data-do="select"]').forEach(btn => btn.setAttribute('aria-pressed',selection.includes(+btn.dataset.id)));
-    $$('[data-do="length"]').forEach(btn => btn.setAttribute('aria-pressed',length===+btn.dataset.id));
+    $$('[data-do="length"]').forEach(btn => {
+      const count = +btn.dataset.id * multiplier;
+      btn.setAttribute('aria-pressed',length===+btn.dataset.id);
+      $('small',btn).textContent = count + (count===1?' récit':' récits');
+    });
+    $('[data-pref="fast"]',main).checked = db.prefs.fast;
     const input = $('[data-pref="auto"]',main);
     input.checked = auto;
     input.disabled = Boolean(track || external);
@@ -239,9 +255,10 @@ function init() {
 
   // Reader. The audio element is the only time source when a file is active.
   function setCues() {
-    run.duration = durationFor(run.slides.length);
+    run.duration = durationFor(run.slides.length,run.fast);
     const classic = !track && !external && db.prefs.auto && run.slides.length===24;
-    run.score = scored() || classic ? Engine.score(run.slides,cycleTime()) : null;
+    if (run.fast && (!track || scored())) run.score = Engine.fastScore(run.slides,cycleTime());
+    else run.score = scored() || classic ? Engine.score(run.slides,cycleTime()) : null;
     run.cues = run.score?.cues || timeline(run.slides, run.duration, track?.peaks);
     run.pulse = -1;
     run.pass = 0;
@@ -260,15 +277,18 @@ function init() {
     seekTo(next);
     play();
   }
-  function launch(parts, count, pending = null, rotate = false) {
+  function launch(parts, length, pending = null, rotate = false) {
     if (!parts.length) return;
     if (loadingTrack) { toast('Lecture du fichier en cours…'); return; }
-    if (track && !scored() && track.audio.duration < (pending?.ids.length || parts.length * count) * 3 * 2.4) {
-      modal('Piste trop courte',`<p>Cette piste laisse moins de 2,4 secondes par phrase. Choisis un voyage plus court ou une autre piste.</p>
+    // A checkpoint keeps the original tempo and IDs, including 3.1 saves.
+    const fast = pending ? pending.ids[0][1] >= tales[pending.ids[0][0]].fastStart : db.prefs.fast;
+    const count = length * pace(fast);
+    if (track && !scored() && track.audio.duration < (pending?.ids.length || parts.length * count) * 3 * minTime(fast)) {
+      modal('Piste trop courte',`<p>Cette piste laisse moins de ${String(minTime(fast)).replace('.',',')} seconde${fast?'':'s'} par phrase. Choisis un voyage plus court ou une autre piste.</p>
         <div class="row">${action('music','Musique','volume','primary')}${action('custom','Parcours','route')}</div>`);
       return;
     }
-    const picks = pending || draw(tales,parts,count,db);
+    const picks = pending || draw(tales,parts,count,db,fast);
     if (!pending) {
       if (rotate) db.departures = (db.departures || 0)+1;
       db.bags = picks.bags;
@@ -277,7 +297,7 @@ function init() {
     const ids = picks.ids;
     const slides = lines(tales, ids);
     const order = [...new Set(ids.map(pair => pair[0]))];
-    run = {ids, slides, order, count:ids.length/order.length, index:-1, t:0, playing:false, visited:pending?.visited || []};
+    run = {ids, slides, order, fast, count:ids.length/order.length, index:-1, t:0, playing:false, visited:pending?.visited || []};
     setCues();
     run.t = run.cues[pending?.index || 0];
     alignFile();
@@ -289,7 +309,7 @@ function init() {
   function reader() {
     clearTimeout(toastId);
     $('#toast').classList.remove('visible');
-    main.innerHTML = `<section class="reader" aria-label="Lecture immersive">
+    main.innerHTML = `<section class="reader${run.fast?' fast':''}" aria-label="Lecture immersive">
       <div class="scenery" aria-hidden="true"></div>
       <div class="read-head">
         <button class="link exit" data-do="exit">${icon('back')}<span>Quitter</span></button>
@@ -301,7 +321,10 @@ function init() {
       </div>
       <div class="stage">
         <div id="current-chapter" class="eyebrow"></div>
-        <div class="line-wrap"><h1 id="current-phrase" aria-live="polite" aria-atomic="true"></h1></div>
+        <div class="line-wrap">
+          ${run.fast?'<div class="echo" aria-hidden="true"><div></div><div></div></div>':''}
+          <h1 id="current-phrase" aria-live="polite" aria-atomic="true"></h1>
+        </div>
         <div class="beat" aria-hidden="true"><i></i><i></i><i></i></div>
       </div>
       <div class="console">
@@ -362,6 +385,12 @@ function init() {
     db.checkpoint = {ids:run.ids, index, visited:run.visited};
     save();
     const line = $('#current-phrase');
+    if (run.fast) {
+      const echo = $('.echo');
+      echo.firstElementChild.textContent = beat===2 ? run.slides[index-2].text : '';
+      echo.lastElementChild.textContent = beat ? run.slides[index-1].text : '';
+      line.classList.toggle('ending',beat===2);
+    }
     run.pulse = -1;
     line.replaceChildren();
     if (run.score) {
@@ -376,7 +405,7 @@ function init() {
     } else line.textContent = text;
     if (!db.prefs.calm && line.animate) {
       line.getAnimations().forEach(a=>a.cancel());
-      if (run.score) line.animate([{opacity:.78,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:125,easing:'ease-out'});
+      if (run.fast || run.score) line.animate([{opacity:.78,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:run.fast?100:125,easing:'ease-out'});
       else line.animate([{opacity:0,transform:'translateY(12px)',filter:'blur(3px)'},{opacity:1,transform:'none',filter:'none'}],{duration:420,easing:'ease-out'});
     }
     $$('.beat i').forEach((el,i) => el.classList.toggle('here',i===beat));
@@ -425,10 +454,13 @@ function init() {
     }
     if (external) {
       const t=run.t%songDuration;
-      const [at,label]=anchors.find(([a])=>a+6>t) || anchors.at(-1);
+      const base = Math.floor(run.t/songDuration)*songDuration;
+      const remaining = anchors.filter(([a])=>base+a < run.duration);
+      const [at,label]=remaining.find(([a])=>a+6>t) || remaining.at(-1) || [0,'Départ'];
       const button=$('[data-do="anchor"]');
-      button.dataset.at=String(at+Math.floor(run.t/songDuration)*songDuration);
+      button.dataset.at=String(at+base);
       button.textContent=label+' · '+clock(at);
+      if (!run.playing) updatePlay();
     }
   }
   function updateProgress() {
@@ -437,7 +469,7 @@ function init() {
     seek.value = run.t;
     seek.style.setProperty('--progress', (run.t / run.duration * 100) + '%');
     const time = clock(run.t);
-    const label = `${time} / ${clock(run.duration)}`;
+    const label = `${time} / ${clock(Math.round(run.duration))}`;
     if ($('#time').textContent !== label) {
       $('#time').textContent = label;
       seek.setAttribute('aria-valuetext',label);
@@ -522,14 +554,14 @@ function init() {
   }
   function finish() {
     if (!run) return;
-    const {ids,order,count,visited,slides} = run;
+    const {ids,order,count,visited,slides,fast} = run;
     leave();
     const done = visited.length === slides.length;
     db.checkpoint = null;
     if (done) db.voyages++;
     const record = entry('voyage',{ids,done,title:order.map(i=>chapters[i].name).join(' · '), seen:visited.length, note:''});
     const options = shuffle(challengeList.filter(t=>order.includes(t.ch)));
-    result = {order,count,record,options,option:0};
+    result = {order,count:count/pace(fast),record,options,option:0};
     go('bilan',true);
   }
   function bilan() {
@@ -659,7 +691,7 @@ function init() {
   function listEntries() {
     $$('[data-do="tab"]').forEach(btn=>btn.setAttribute('aria-pressed',btn.dataset.key===tab));
     if (tab==='stars') {
-      $('#entries').innerHTML = `<p class="sky-help">Chaque récit lu en entier allume une étoile. Touche une étoile brillante pour relire la scène.</p>
+      $('#entries').innerHTML = `<p class="sky-help">Chaque récit lu en entier allume une étoile. Touche-la pour relire la scène. Les quatre premières rangées correspondent aux récits longs, les quatre suivantes au rythme vif.</p>
         <div class="star-maps">${all.map(starMap).join('')}</div>`;
       return;
     }
@@ -765,6 +797,7 @@ function init() {
   }
   function settings() {
     modal('Réglages',`<div class="prefs">
+      ${toggle('Rythme vif ×3','fast',db.prefs.fast,'Au prochain départ, 72 phrases courtes au lieu de 24 sur le voyage classique.')}
       ${toggle('Lecture automatique','auto',db.prefs.auto,'Au départ, sans synchronisation musicale.')}
       ${toggle('Mouvements réduits','calm',db.prefs.calm,'Désactive les animations et les particules.')}
       ${toggle('Grand texte','large',db.prefs.large,'Agrandit les phrases pendant la lecture.')}
@@ -776,7 +809,8 @@ function init() {
       </details>
       <details><summary>À propos de BETTER</summary>
         <p>Le progrès peut ressembler à une page raturée, à des excuses sincères ou à un peu de repos. À toi de décider du prochain pas.</p>
-        <h3>3.1 · Décembre 2026</h3><p>Douze paysages, ${totalStories} récits et ${challengeList.length} défis. Les phrases s’éclairent au fil des vers de YARARARA.</p>
+        <h3>3.2 · Décembre 2026</h3><p>288 nouvelles scènes en trois temps, soit ${totalStories} récits à découvrir. Le rythme vif suit les départs de vers de YARARARA et garde les lignes précédentes à l’écran.</p>
+        <h3>3.1 · Décembre 2026</h3><p>Douze paysages, 288 récits et ${challengeList.length} défis. Les phrases s’éclairent au fil des vers de YARARARA.</p>
         <h3>3.0 · Décembre 2026</h3><p>Quatre paysages, 96 récits, 40 défis, un journal et un lecteur synchronisé.</p>
         <h3>2.0 · Automne 2026</h3><p>Les quatre thèmes se rejoignent dans une lecture continue de 48 phrases. YARARARA accompagne le voyage.</p>
         <h3>1.1 et 1.2 · Août 2026</h3><p>Les phrases sont réorganisées, l’introduction évolue et la première recommandation musicale arrive.</p>
@@ -949,7 +983,7 @@ function init() {
       if (!Number.isFinite(audio.duration) || audio.duration < 8) throw new Error('Choisis un morceau d’au moins 8 secondes avec une durée lisible.');
       const capture = /\.mp4$/i.test(file.name) && file.size===22371289 && Math.abs(audio.duration-199.431)<0.15;
       const yara = capture || (Math.abs(audio.duration-songDuration)<=2 && (restoring?db.prefs.audioVerses:/yara[\s_-]*ra[\s_-]*ra|ヤラララ/i.test(file.name)));
-      if (run && !yara && audio.duration/run.slides.length<2.4) throw new Error('Cette piste est trop courte pour le voyage en cours.');
+      if (run && !yara && audio.duration/run.slides.length<minTime(run.fast)) throw new Error('Cette piste est trop courte pour le voyage en cours.');
       let peaks = null;
       if (!capture && window.OfflineAudioContext && file.size<45000000 && audio.duration<=600) {
         try {
@@ -1164,14 +1198,14 @@ function init() {
       if(el.checked && !localTrack) {
         el.checked=false;
         $('#audio-file').click();
-      } else if (el.checked && run && !localTrack.yara && localTrack.audio.duration/run.slides.length<2.4) {
+      } else if (el.checked && run && !localTrack.yara && localTrack.audio.duration/run.slides.length<minTime(run.fast)) {
         el.checked=false;
         showFileError('Cette piste est trop courte pour le voyage en cours.');
       } else {
         changeMusic(el.checked?localTrack:null,false,true);
       }
     } else if(el.dataset.pref==='lyrics' && localTrack) {
-      if (!el.checked && run && track && track.audio.duration/run.slides.length<2.4) {
+      if (!el.checked && run && track && track.audio.duration/run.slides.length<minTime(run.fast)) {
         el.checked=true;
         showFileError('Choisis un voyage plus court pour désactiver la synchro des vers.');
         return;

@@ -1,6 +1,6 @@
 'use strict';
 
-// Stateless helpers. A draw consumes a bag for each chapter, even across modes.
+// Each chapter has its own draw history for the two reading speeds.
 const Engine = (() => {
   const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
   const indices = n => Array.from({length: n}, (_, i) => i);
@@ -14,14 +14,16 @@ const Engine = (() => {
     return result;
   }
 
-  function draw(data, chapters, count, history) {
+  function draw(data, chapters, count, history, fast = false) {
     const bags = {...history.bags};
     const recent = {...history.recent};
     const ids = [];
     for (const chapter of chapters) {
-      const all = indices(data[chapter].stories.length);
-      const bag = (bags[chapter] || []).filter(id => all.includes(id));
-      const last = recent[chapter] || [];
+      const {stories,fastStart=stories.length} = data[chapter];
+      const key = fast ? 'v'+chapter : chapter;
+      const all = indices(stories.length).filter(i=>(i>=fastStart)===fast);
+      const bag = (bags[key] || []).filter(id => all.includes(id));
+      const last = recent[key] || [];
       const picks = [];
       while (picks.length < Math.min(count, all.length)) {
         if (!bag.length) {
@@ -33,8 +35,9 @@ const Engine = (() => {
         }
         picks.push(bag.shift());
       }
-      bags[chapter] = bag;
-      recent[chapter] = picks;
+      bags[key] = bag;
+      if (fast) fitScenes(stories, picks, ids.length);
+      recent[key] = picks;
       ids.push(...picks.map(id => [chapter, id]));
     }
     return {ids, bags, recent};
@@ -123,7 +126,44 @@ const Engine = (() => {
     128.56, 130.47, 132.39, 134.31, 136.23, 138.15, 140.07, 141.99
   ];
   const marks = [0, 3.84, 7.68, 74.88, ...vocals].sort((a,b)=>a-b);
-  const passes = n => Math.ceil(n / 36);
+  // One new line at every vocal entry. The 16 additional beats give the
+  // intro and instrumental gaps a pulse. A final pause lets the ending land.
+  const rapid = [
+    0, 1.92, 3.84, 7.68, 9.60, 61.34, 65.18, 69.02,
+    72.86, 74.88, 76.72, 115.15, 118.99, 122.83, 126.67, 143.91, ...vocals
+  ].sort((a,b)=>a-b);
+  const passes = (n,fast=false) => Math.ceil(n / (fast ? rapid.length : 36));
+  function fastTime(i, seconds=147) {
+    const beat = i % rapid.length;
+    const at = beat===rapid.length-1 ? Math.min(rapid[beat],seconds-1.8) : rapid[beat];
+    return Math.floor(i / rapid.length)*seconds + at;
+  }
+  function fastScore(slides, seconds=147) {
+    const cues = indices(slides.length+1).map(i=>fastTime(i,seconds));
+    const parts = slides.map(({text},i)=>[{at:cues[i],text}]);
+    return {cues,parts,pulses:cues};
+  }
+
+  // Fit complete scenes to the quickest entries first. Never shuffle
+  // the three lines within a scene or change which stories were drawn.
+  function fitScenes(stories, picks, offset) {
+    const available = picks.slice();
+    const slots = indices(picks.length).map(j=>{
+      const start = (offset+j)*3;
+      const spans = [0,1,2].map(k=>fastTime(start+k+1)-fastTime(start+k));
+      return {j,spans,shortest:Math.min(...spans)};
+    });
+    for (const {j,spans,shortest} of slots.sort((a,b)=>a.shortest-b.shortest)) {
+      if (shortest>=1.5) { picks[j] = available.shift(); continue; }
+      const cost = id=>stories[id].reduce((sum,line,k)=>{
+        const words = line.match(/[\p{L}\d]+(?:[’\-][\p{L}\d]+)*/gu).length;
+        const load = (words + line.length/6) / spans[k];
+        return sum + Math.max(0,load-4)**2;
+      },0);
+      const best = available.reduce((winner,id)=>cost(id)<cost(winner)?id:winner);
+      picks[j] = available.splice(available.indexOf(best),1)[0];
+    }
+  }
 
   // Keep the overlap only once when listening to the original screen capture.
   const capture = {
@@ -209,5 +249,5 @@ const Engine = (() => {
   }
 
   return {clamp, shuffle, indices, draw, lines, timeline, indexAt, attacks,
-    vocals, passes, score, capture};
+    vocals, passes, score, fastTime, fastScore, capture};
 })();

@@ -1,5 +1,6 @@
 // Une scène reste entière, même si on mélange les récits.
 const tales = [{
+  fastStart: 24,
   stories: [
     ["À quel moment tu deviens quelqu’un qui court ?","Au premier tour de piste, tu te poses encore la question.","Le lendemain, tu cherches déjà tes baskets."],
     ["Ça fait trois semaines que tu évites ton projet.","Ton fichier se rouvre pile à l’endroit où tu l’avais fermé.","Lui, il t’a gardé ta place."],
@@ -24,7 +25,32 @@ const tales = [{
     ["Tu t’es promis un chapitre par soir et tu détestes ce bouquin.","Tu tiens à quoi, au juste ?","Si tu veux retrouver le plaisir de lire, change de livre."],
     ["Deux petits coups sur la vitre, tous les mercredis.","Ton voisin passe te chercher pour la répétition.","Parfois, pour tenir le rythme, il te faut un complice."],
     ["Aujourd’hui, tu as tenu parole.","Personne n’a vu les dix minutes que ça t’a prises.","Tu vas finir par te croire quand tu dis « demain »."],
-    ["Regarde un peu autour de toi.","Quel objet te rappelle une envie que tu remets toujours à plus tard ?","Et si tu t’en servais maintenant ?"]
+    ["Regarde un peu autour de toi.","Quel objet te rappelle une envie que tu remets toujours à plus tard ?","Et si tu t’en servais maintenant ?"],
+    // Rythme vif. Conserver les indices précédents pour le journal.
+    ["Tu rêvais de ce jour.","Il est là.","Et tu trembles encore."],
+    ["Sur ta première vidéo,","tu t’excuses de chanter.","J’aimerais remonter le son."],
+    ["« Quand je serai grand… »","Tu barres toute la ligne.","Tu écris « demain »."],
+    ["Il reste un vieux carton.","Dedans, ton premier maillot.","Tu tenais dedans, toi ?"],
+    ["Tu l’as longtemps caché,","ce rêve un peu fou.","À qui, au fond ?"],
+    ["Tu dis que tu stagnes.","Rouvre ton premier cahier.","Regarde d’où tu pars."],
+    ["Tu voulais déjà courir.","Tes mains cherchaient les siennes.","Tu apprenais à marcher."],
+    ["« Tu veux devenir qui ? »","Ça sonnait si grand.","J’avais juste envie d’essayer."],
+    ["Un CV presque vide.","Et tout en bas,","ton premier vrai projet."],
+    ["Tu écris ton prénom.","La feuille tremble un peu.","Tu viens de t’inscrire."],
+    ["« Je commence lundi. »","On est jeudi soir.","Tu enfiles tes baskets."],
+    ["Dix mètres sans roulettes.","Tu te retournes, inquiet.","Papa court loin derrière."],
+    ["Tes doigts trouvent l’accord.","Cette fois, tu continues.","La chanson aussi."],
+    ["Personne dans les gradins.","Tu salues quand même.","C’est ta première scène."],
+    ["Ce matin, sans réfléchir,","tu as pris le pinceau.","Avant même ton téléphone."],
+    ["Ta mère ouvre les volets.","Tu es déjà dehors.","Le ballon aussi."],
+    ["À huit ans, tu dessinais","des maisons pour ta mère.","Elle visite la première."],
+    ["« Tu fais ça depuis quand ? »","Tu allais dire « hier ».","Ça fait trois ans."],
+    ["Tu voulais une médaille.","Eux ont crié ton prénom.","Jusqu’au dernier mètre."],
+    ["« Ton modèle ? »","Ton petit frère a répondu.","Il a mis ton prénom."],
+    ["Au fond de l’armoire,","tes premiers gants de boxe.","Ils sentent encore la peur."],
+    ["« Qui va croire en moi ? »","Sur le miroir embué,","tu écris « moi »."],
+    ["Un jour, tu te surprends","à rassurer un débutant.","Avec tes propres mots."],
+    ["Imagine le toi d’avant.","Il te regarde vivre.","Qu’est-ce qui l’émerveille ?"]
   ],
   challenges: [
     ["Une minute pour partir","Choisis une tâche que tu repousses. Fais le premier geste qui te vient et continue pendant une minute.","À quel moment as-tu cessé d’hésiter ?",1],
@@ -39,6 +65,7 @@ const tales = [{
     ["Retrouver le fil","Choisis une activité délaissée. Reprends au dernier passage que tu aimais et va juste un peu plus loin.","Qu’as-tu retrouvé avec plaisir ?",5]
   ]
 }, {
+  fastStart: 24,
   stories: [
     ["Imagine que tu remontes ta rue en levant les yeux.","Au-dessus de la boulangerie, il y a un dragon en pierre.","Depuis combien d’années tu passes sous ses pattes ?"],
     ["Tu viens de perdre ta dame en trois coups.","Retourne l’échiquier et rejoue la scène.","De l’autre côté, tu la voyais venir, l’attaque ?"],
@@ -63,7 +90,32 @@ const tales = [{
     ["Ça fait dix prises que tu chantes le même passage.","Écoute la première au ralenti.","Tu accélères pile à l’endroit où tu pourrais respirer."],
     ["On te demande ce que tu veux faire plus tard.","Tu as le droit de répondre par une question.","« Je pourrais venir voir comment tu travailles, toi ? »"],
     ["Imagine une partie d’échecs dans un film d’horreur.","Les pièces peuvent bouger toutes seules dès que tu clignes des yeux.","À ton tour de mélanger deux de tes passions."],
-    ["Tu as dit « J’ai changé d’avis » presque en t’excusant.","Attends, raconte-moi ce qui t’a fait réfléchir.","C’est peut-être le passage le plus intéressant de l’histoire."]
+    ["Tu as dit « J’ai changé d’avis » presque en t’excusant.","Attends, raconte-moi ce qui t’a fait réfléchir.","C’est peut-être le passage le plus intéressant de l’histoire."],
+    // Rythme vif. Conserver les indices précédents pour le journal.
+    ["Tu détestais ton rire.","Puis tu l’as entendu","dans celui de ta sœur."],
+    ["Sur la photo de classe,","tu cherchais tes défauts.","Lui cherchait ton sourire."],
+    ["« Je suis comme ça. »","Je le disais souvent.","Surtout quand j’avais peur."],
+    ["Tu t’étais juré","de ne jamais leur ressembler.","Et là, tu cries."],
+    ["On t’appelait « le timide ».","T’as fini par croire","que c’était ton prénom."],
+    ["Tu enviais son assurance.","Puis le micro a tremblé.","Dans sa main aussi."],
+    ["Tu relis votre dispute.","Deux écrans, deux colères.","La même peur de perdre."],
+    ["Tu pensais avoir tout raté.","Demande à ton coéquipier.","Tu l’as relevé."],
+    ["Tu tenais à gagner.","Puis tu l’as vu pleurer.","Le score a disparu."],
+    ["« Tu m’en veux encore ? »","Je préparais ma défense.","J’ai écouté sa réponse."],
+    ["Tu voulais son autographe.","Dix ans plus tard,","vous signez le même maillot."],
+    ["Il pleut sur ton dessin.","Le bleu coule partout.","Tu peins la mer."],
+    ["Tu courais contre lui.","Il a ralenti pour toi.","Vous courez ensemble."],
+    ["« Tu t’es trompé. »","Hier, ça brûlait.","Aujourd’hui, tu veux voir."],
+    ["T’as décroché un vieux poster.","Le mur paraît immense.","Qu’est-ce qu’on accroche ?"],
+    ["Tu savais tout de lui.","Enfin, jusqu’à hier.","Vous avez vraiment parlé."],
+    ["« T’as changé. »","Tu retiens ton souffle.","« Tu ris plus souvent. »"],
+    ["La dernière fois ici,","tu retenais tes larmes.","Cette fois, tu danses."],
+    ["Ton grand rêve a changé.","L’ancien t’a mené ici.","Tu peux le remercier."],
+    ["Ce rêve te serre.","Tes vieilles baskets aussi.","Tu as grandi."],
+    ["Tu disais « jamais seul ».","Une place de cinéma.","Tu as adoré le film."],
+    ["Hier tu claquais la porte.","Ce soir tu frappes.","« On peut reprendre ? »"],
+    ["Tu attendais des excuses.","Les premières sont venues","de ta propre bouche."],
+    ["Tu as relu ton journal.","Tu voulais changer de vie.","Reconnais-tu la tienne ?"]
   ],
   challenges: [
     ["Dans le camp adverse","Choisis un sujet léger sur lequel tu as un avis tranché. Donne deux bonnes raisons de penser le contraire.","Quel argument as-tu envie de retenir ?",3],
@@ -78,6 +130,7 @@ const tales = [{
     ["La règle absurde","Imagine une ville où personne ne peut ouvrir de porte. Dessine ou raconte comment les gens entrent dans une boulangerie.","Quelle invention garderais-tu dans la vraie vie ?",5]
   ]
 }, {
+  fastStart: 24,
   stories: [
     ["En plein milieu de son histoire, le bus arrive.","Tout le monde monte. La conversation change.","Une fois à bord, demande-lui la suite."],
     ["Tes excuses durent quatre minutes, montre en main.","Trois minutes cinquante à expliquer pourquoi tu avais raison.","Reprends aux dix dernières secondes."],
@@ -102,7 +155,32 @@ const tales = [{
     ["Tu as abîmé la couverture du livre qu’on t’a prêté.","À la librairie, tu retrouves exactement la même édition.","Avant de le remplacer, pense à la dédicace en première page."],
     ["Tu as raconté à six personnes qu’il avait triché.","Tu viens d’apprendre que tu avais tort.","Tu sais à qui le dire. Aux six."],
     ["Vous dessinez ensemble. Son trait dévie un peu.","Ta main attrape la gomme par réflexe.","Attends de voir ce qu’elle va faire de cette courbe."],
-    ["Tu lui as demandé quel était son rêve.","Six mois plus tard, il passe enfin l’audition.","Imagine sa tête si tu lui écris la veille."]
+    ["Tu lui as demandé quel était son rêve.","Six mois plus tard, il passe enfin l’audition.","Imagine sa tête si tu lui écris la veille."],
+    // Rythme vif. Conserver les indices précédents pour le journal.
+    ["Il riait avec vous.","Regarde ses mains.","Il déchirait sa serviette."],
+    ["« Ça me dérange. »","Ta voix est minuscule.","On t’a entendu."],
+    ["Elle cherche ses mots.","Tu connais déjà la fin.","Tu lui laisses le temps."],
+    ["Ton pote baisse les yeux.","La vanne était de toi.","La suite aussi."],
+    ["« Tu vas me manquer. »","Puis, après un silence,","« Tu peux partir. »"],
+    ["Tu veux le consoler.","« Je peux te serrer ? »","Il ouvre les bras."],
+    ["Tu as dit non.","Tu prépares dix raisons.","Elle dit « d’accord »."],
+    ["Devant tout le monde,","tu t’es moqué de lui.","Devant qui t’excuseras-tu ?"],
+    ["Tu as gagné le débat.","Il ne te parle plus.","Qu’as-tu perdu ?"],
+    ["Elle déteste cette photo.","Tu l’adorais pourtant.","Tu appuies sur « supprimer »."],
+    ["Au milieu des blagues,","un petit « arrête ».","Tu coupes court."],
+    ["« C’était juste pour rire. »","Tu ravales la phrase.","« Je t’ai fait mal. »"],
+    ["Ton ami dit « stop ».","Avant, tu négociais.","Là, tu recules."],
+    ["Son prénom te paraît compliqué.","Tu lui demandes de répéter.","Il sourit en l’entendant."],
+    ["Il a raté le tir.","Tu lui rends le ballon.","« On t’a choisi, toi. »"],
+    ["Tu lui as coupé la parole.","Tu t’arrêtes net.","« Pardon, tu disais ? »"],
+    ["Elle a confié un secret.","Tu connais toute l’histoire.","Le groupe attendra."],
+    ["Tu voulais une réponse.","Elle voulait du temps.","Tu poses ton téléphone."],
+    ["Il parle en bégayant.","Au bout de sa blague,","tu ris aux larmes."],
+    ["Tu corriges ta petite sœur.","Elle cache son cahier.","Assieds-toi près d’elle."],
+    ["Tu as réparé son vélo.","Elle t’en veut encore.","Laisse-lui son rythme."],
+    ["Tu reconnais cette voix dure.","C’est la tienne.","Tu te parles toujours comme ça ?"],
+    ["« Je peux rester là ? »","Tu voulais être seul.","Tu oses le dire."],
+    ["Tu ne sais quoi répondre.","Alors tu souffles simplement","« Je te crois. »"]
   ],
   challenges: [
     ["La suite de l’histoire","Repense à une conversation interrompue. Prépare une question qui permettrait à l’autre de reprendre le récit là où il s’est arrêté.","Quel détail t’est resté en tête ?",2],
@@ -117,6 +195,7 @@ const tales = [{
     ["Le témoin","Imagine une blague qui tourne mal. Trouve une phrase pour l’interrompre, puis une autre pour prendre des nouvelles après coup.","Laquelle pourrais-tu dire avec tes propres mots ?",2]
   ]
 }, {
+  fastStart: 24,
   stories: [
     ["Tu as sorti ton téléphone pour regarder l’heure.","Deux messages plus tard, tu regardes un chien faire du skate.","Au fait, il est quelle heure ?"],
     ["Tu connais la route de la plage par cœur.","Ce matin, le pont est fermé.","Tu tiens vraiment à ce pont, ou tu veux voir la mer ?"],
@@ -141,7 +220,32 @@ const tales = [{
     ["Ton frère te demande comment se termine le film.","Tu as passé les vingt dernières minutes à répondre au groupe.","Tu rembobines. Pour vous deux."],
     ["Tu voulais apprendre ce morceau pour le jouer à ta grand-mère.","Depuis trois semaines, tu hésites à cause d’une fausse note.","Elle, elle demande quand tu passes."],
     ["Ça fait un an que tu t’entraînes pour ce concours.","Tu découvres que ce que tu préfères, c’est entraîner les autres.","Tu viens peut-être de trouver ta place de l’autre côté du chrono."],
-    ["Tu viens de rater la sortie.","Le GPS recalcule un trajet à partir de là où tu es.","Il ne te fait même pas la morale."]
+    ["Tu viens de rater la sortie.","Le GPS recalcule un trajet à partir de là où tu es.","Il ne te fait même pas la morale."],
+    // Rythme vif. Conserver les indices précédents pour le journal.
+    ["Il reste une heure.","À qui tu la donnes ?","Et si c’était à toi ?"],
+    ["Entre deux notifications,","ton frère a grandi.","Ce soir, regarde-le jouer."],
+    ["Tu voulais juste l’heure.","Tu as vu cent vidéos.","Quelle heure est-il ?"],
+    ["Tout le monde descend.","Tu restes dans le train.","Ton rêve est plus loin."],
+    ["Le match est presque fini.","Tu cherches le score.","Ton coach te cherche, toi."],
+    ["Une page dans le bus.","Une autre au retour.","Tu viens de finir le livre."],
+    ["Tu voulais mille abonnés.","Un message est arrivé.","« Grâce à toi, j’essaie. »"],
+    ["Le brouhaha monte.","Tu retrouves un visage.","Tu chantes pour lui."],
+    ["Tu te perds parfois.","Sur ton bureau, un mot.","« Souviens-toi du départ. »"],
+    ["Tu as tout planifié.","Même le dimanche.","Où vas-tu respirer ?"],
+    ["« Une dernière partie ? »","Ton frère attend, ballon au pied.","« Dehors, alors. »"],
+    ["« Encore un épisode ? »","Le livre ouvert sur toi","attend depuis novembre."],
+    ["Tu t’es promis dix minutes.","Le minuteur sonne.","Tu en redemandes vingt."],
+    ["Tu compares tes débuts","à son centième concert.","Écoute ta première note."],
+    ["Ta liste déborde.","Entoure une seule ligne.","Celle qui te tient éveillé."],
+    ["Le téléphone vibre.","Sa main serre la tienne.","Tu la serres aussi."],
+    ["Tu dessinais pour souffler.","Tu comptes les mentions « j’aime ».","Où est passé le plaisir ?"],
+    ["Le chrono tourne.","Tu rates ton premier coup.","Le suivant t’appartient."],
+    ["Sur le mur, ta carte.","Sur la carte, une épingle.","Un jour, ta fenêtre."],
+    ["Vingt journées sur le calendrier.","Une croix sur chacune.","Tu as tenu parole."],
+    ["Tu avais promis de venir.","Elle scrute les gradins.","Enfin, elle te voit."],
+    ["À chaque virage,","tu guettes la ligne d’arrivée.","Sens le vent, aussi."],
+    ["Tu t’obstines depuis des heures.","Éteins pour ce soir.","Demain, reprends ici."],
+    ["Dans la foule, tu distingues","le bonnet rouge de maman.","Ton point de repère."]
   ],
   challenges: [
     ["Un seul billet","Écris trois choses que tu veux faire aujourd’hui sur des papiers séparés. Choisis un billet et écris le premier geste au verso.","Qu’est-ce qui a départagé les trois ?",2],
@@ -156,6 +260,7 @@ const tales = [{
     ["Le temps retrouvé","Réserve un petit moment libre sur ton agenda papier ou dessine-le sur une feuille. Laisse l’activité en blanc pour l’instant.","Qu’as-tu eu envie d’inscrire dans la case ?",2]
   ]
 }, {
+  fastStart: 24,
   stories: [
     ["Tu répètes ta question sur tout le trajet.","Devant le prof, tu en oublies la moitié.","Il répond quand même à celle qui reste."],
     ["Le micro grésille.","Tu entends ta voix dans toute la salle.","Drôle d’endroit pour faire connaissance avec elle."],
@@ -180,7 +285,32 @@ const tales = [{
     ["Le formulaire demande ton niveau.","Tu coches « débutant » et tu valides.","Une case de moins à justifier."],
     ["Tu pensais devoir crier pour te faire entendre.","La musique s’arrête un instant.","Tu profites de ce silence pour dire non."],
     ["Tu as peur de mal prononcer le nom de ta voisine.","Tu lui demandes de le redire doucement.","Cette fois, tu essaies devant elle."],
-    ["À force de regarder la piste, tu connais tous les pas.","La chanson suivante commence et tu en rates deux.","Tu es enfin en train de danser."]
+    ["À force de regarder la piste, tu connais tous les pas.","La chanson suivante commence et tu en rates deux.","Tu es enfin en train de danser."],
+    // Rythme vif. Conserver les indices précédents pour le journal.
+    ["Le message est prêt.","Ton pouce hésite.","Et puis… « envoyé »."],
+    ["Le micro sent le métal.","Tu oublies ton texte.","Alors tu racontes ta peur."],
+    ["« Y a une place ? »","Trois sacs se soulèvent.","Tu respires enfin."],
+    ["Tout en haut du plongeoir,","tu entends cent voix.","Sous l’eau, quel silence."],
+    ["La salle est pleine.","Tu cherches ta mère.","Elle te fait coucou."],
+    ["Tu lui tends ton dessin.","Elle le regarde longtemps.","« Tu me le signes ? »"],
+    ["Tu as levé la main.","Derrière, un soupir.","« Merci, moi aussi. »"],
+    ["Tu dis « j’ai peur ».","Ton grand frère aussi.","Vous entrez à deux."],
+    ["C’est ton premier concert.","Le rideau s’ouvre.","On scande ton prénom."],
+    ["Tu as composé son numéro.","Trois ans de silence.","« C’est bien toi ? »"],
+    ["Les mots te manquent.","Tu lui passes le carnet.","Elle prend ta main."],
+    ["Ta candidature part enfin.","Même sans la réponse,","tu marches autrement."],
+    ["La musique démarre.","Tu comptes jusqu’à quatre.","Et tu oublies de compter."],
+    ["Tu n’as jamais patiné.","Ça se voit.","Ça se voit que tu ris."],
+    ["Tu attendais son invitation.","« Ciné ce soir ? »","C’est toi qui proposes."],
+    ["Ta voix s’est cassée.","Tu reprends plus bas.","La salle se rapproche."],
+    ["Tu gardais ça pour toi.","« J’ai besoin d’aide. »","Quatre mots. Quel souffle."],
+    ["Tu ne connais personne ici.","« Première fois ? »","« Oui, toi aussi ? »"],
+    ["Tu as dix secondes.","Tu dis ton prénom.","Votre histoire commence."],
+    ["Tu as sauté une ligne.","Tu souris au premier rang.","Et tu improvises."],
+    ["« Danser, moi ? »","Tu secouais la tête.","Tes pieds avaient accepté."],
+    ["Tu traverses la cour.","Il enlève son casque.","« Je voudrais m’excuser. »"],
+    ["Tu avais peur du ridicule.","Puis ton père a dansé.","Tu l’as rejoint."],
+    ["Hier, tu baissais les yeux.","Aujourd’hui, tu le regardes.","« Je veux ma chance. »"]
   ],
   challenges: [
     ["La première réplique","Écris les huit premiers mots d’une conversation que tu aimerais avoir. Prononce-les à voix haute.","Quels mots te ressemblent le plus ?",1],
@@ -195,6 +325,7 @@ const tales = [{
     ["En désaccord","Prépare une phrase pour exprimer un avis différent sur une œuvre. Appuie-toi sur une scène précise.","Qu’aimerais-tu entendre en retour ?",3]
   ]
 }, {
+  fastStart: 24,
   stories: [
     ["Tu rates le trait de l’horizon.","La mer penche dangereusement à gauche.","À quoi ressemble une ville sur un bateau ?"],
     ["Sur le quai, une valise sans poignée.","Tu lui inventes un propriétaire, puis un alibi.","Ton polar vient de rater son train."],
@@ -219,7 +350,32 @@ const tales = [{
     ["Tes trois notes préférées reviennent sans cesse.","Tu laisses un grand silence avant la dernière.","Elle vient de prendre de l’importance."],
     ["Il te faut un nom de planète.","Tu lis à l’envers le nom de ta rue.","Quelqu’un y habite déjà, forcément."],
     ["Le décor de la scène tient dans une boîte.","Un trou d’épingle laisse entrer le soleil.","Tu déplaces la boîte et il se lève une deuxième fois."],
-    ["Tu accroches deux dessins côte à côte.","Entre le premier et le deuxième, un personnage a disparu.","Et si tu racontais ce qui se passe entre les deux ?"]
+    ["Tu accroches deux dessins côte à côte.","Entre le premier et le deuxième, un personnage a disparu.","Et si tu racontais ce qui se passe entre les deux ?"],
+    // Rythme vif. Conserver les indices précédents pour le journal.
+    ["Ta première chanson grésille.","Papa l’écoute en voiture.","En boucle."],
+    ["Tu noircis la page.","Entre deux coups de gomme,","un visage apparaît."],
+    ["Personne dans ton jeu.","Puis un point vert.","« Tu reviens demain ? »"],
+    ["Tu voulais dessiner un oiseau.","L’aile a glissé.","Te voilà avec un dragon."],
+    ["Ton monde tient encore","sur un coin de table.","Ajoute une porte."],
+    ["Tu écris « fin ».","Il est tard.","Tu pleures pour quelqu’un d’inventé."],
+    ["Au dos d’un ticket,","tu notes une idée.","Des années de ta vie."],
+    ["« C’est qui, ton héros ? »","Tu lui montres le dessin.","Il reconnaît ses lunettes."],
+    ["Tu caches ton brouillon.","Ta sœur le déplie.","« Et après ? »"],
+    ["Tu mélanges tes bleus.","« C’est la mer ? »","« Non, ses yeux. »"],
+    ["Une note à côté.","Tu la rejoues exprès.","Ton refrain vient de naître."],
+    ["Tu cherches ta signature.","Dans la marge, depuis toujours,","tu dessines une lune."],
+    ["Une erreur dans le code.","La pluie tombe vers le ciel.","Garde cette planète."],
+    ["Le générique défile.","Ta mère attend ton nom.","La voilà qui applaudit."],
+    ["Tu voulais tout effacer.","Ta sœur retient ta main.","« J’aimais bien, moi. »"],
+    ["Ils avaient oublié sa voix.","Tu as gardé son rire","au début du film."],
+    ["Tu dessines les cicatrices","que tu caches d’habitude.","Ton personnage est magnifique."],
+    ["Une cabane en draps.","Une lampe de poche.","Ton tout premier cinéma."],
+    ["Tu as fait un jeu","pour retrouver une rue","qui n’existe plus."],
+    ["Ça fait trente prises.","Sur la dernière, tu ris.","C’est celle qu’on garde."],
+    ["Ta mélodie traverse la cloison.","Au petit déjeuner,","quelqu’un la fredonne."],
+    ["Un crayon de couleur chair.","Tu regardes tes amis.","Il t’en faut douze."],
+    ["Le musée ferme ses portes.","Dans le train du retour,","ton carnet s’ouvre."],
+    ["Tu voulais toucher le monde.","Au fond de la salle,","une personne s’essuie les yeux."]
   ],
   challenges: [
     ["Un objet de trop","Dessine un lieu familier. Ajoute un objet qui n’a rien à y faire et imagine comment il est arrivé là.","Quelle histoire vient d’apparaître ?",5],
@@ -234,6 +390,7 @@ const tales = [{
     ["Le nom secret","Invente un mot pour un bruit que tu entends souvent. Dis-le deux fois.","Qu’est-ce qui le rend reconnaissable ?",1]
   ]
 }, {
+  fastStart: 24,
   stories: [
     ["Tu perds ta dame au quatorzième coup.","Tu retournes à la position juste avant.","Cette fois, tu vois ce que regardait le cavalier."],
     ["Le bol sort du four avec une fissure.","Tu en parles au potier qui t’apprend le métier.","Il sort le sien du fond d’une étagère."],
@@ -258,7 +415,32 @@ const tales = [{
     ["Le rire du public te revient le soir.","Tu repenses aussi à la personne qui t’a attendu en coulisses.","Tu as deux souvenirs de cette minute."],
     ["Ton programme vient de planter en pleine démo.","Sur un coin de feuille, tu dessines ce qu’il devait faire.","Quelqu’un te pose enfin une question sur ton idée."],
     ["Tu as fait un détour d’une heure.","À l’intersection, tu prends une photo du panneau trompeur.","Les suivants sauront où tourner."],
-    ["Tu remets ta tenue pour la première fois depuis la défaite.","Dans ta poche, le ticket du vestiaire.","Tu peux y déposer autre chose que ton sac."]
+    ["Tu remets ta tenue pour la première fois depuis la défaite.","Dans ta poche, le ticket du vestiaire.","Tu peux y déposer autre chose que ton sac."],
+    // Rythme vif. Conserver les indices précédents pour le journal.
+    ["Le bus du retour.","Personne ne parle.","Puis quelqu’un dit « revanche ? »"],
+    ["Tu as raté le penalty.","Ton gardien traverse le terrain.","Il vient te chercher."],
+    ["Une lettre de refus.","Tu la replies doucement.","L’enveloppe servira de brouillon."],
+    ["La première fois ici,","tu avais fait demi-tour.","Bienvenue à l’intérieur."],
+    ["Tu t’es arrêté trois semaines.","Les chaussures sont poussiéreuses.","Elles sont à ta taille."],
+    ["Tout le monde a vu","ta chute au départ.","Ta sœur a filmé l’arrivée."],
+    ["« J’ai tout gâché. »","Elle déplace sa chaise.","« Montre-moi où. »"],
+    ["Le zéro, en rouge.","Juste en dessous, au crayon,","ta première bonne réponse."],
+    ["La tour s’effondre.","Une seconde de silence.","Deux petites mains recommencent."],
+    ["Hier, tu as crié.","Aujourd’hui, tu sonnes chez lui.","« Je regrette, papa. »"],
+    ["Le plâtre est parti.","Ton bras paraît si léger.","Ton premier trait tremble."],
+    ["Tu reviens sur scène.","Au même endroit, exactement.","Cette fois, tu respires."],
+    ["L’essai numéro vingt","ressemble au tout premier.","Sauf que tu sais pourquoi."],
+    ["La porte s’est fermée.","Tu as pleuré derrière.","Puis tu as frappé ailleurs."],
+    ["Une saison sur le banc.","Ton numéro s’allume.","Le banc entier se lève."],
+    ["Tu voulais tout quitter.","Tu avais surtout besoin","qu’on rentre avec toi."],
+    ["Les jambes lourdes,","tu finis en marchant.","Tu finis."],
+    ["« On repart de zéro ? »","Tu secoues la tête.","« J’ai gardé les plans. »"],
+    ["Ton premier pain est dur.","Papi sort un bol.","« On fait du pain perdu ? »"],
+    ["Ça pique encore, ce souvenir.","Aujourd’hui, tu en parles.","Hier, tu changeais de sujet."],
+    ["Ton vélo a dérapé ici.","Tu descends de selle.","Tu passes quand même."],
+    ["Tu revois ta défaite.","Avance de dix secondes.","Regarde qui te relève."],
+    ["La liste est tombée.","Ton nom n’y est pas.","Ton rêve, lui, reste."],
+    ["Tu connais cette pente.","Et le banc, là-haut.","On souffle, on repart."]
   ],
   challenges: [
     ["Retour sur image","Repense à un petit raté récent. Dessine l’instant juste avant et entoure un détail que tu pourrais modifier.","Quel détail dépend de toi ?",3],
@@ -273,6 +455,7 @@ const tales = [{
     ["Les pièces sauvées","Sur un ancien projet, fais deux colonnes. À gauche, ce que tu réutiliserais. À droite, ce que tu testerais autrement.","Qu’est-ce qui a changé de colonne en réfléchissant ?",5]
   ]
 }, {
+  fastStart: 24,
   stories: [
     ["Tu dis que tu aimes les voyages.","Tu passes surtout des heures à tracer les itinéraires.","Et si ta partie préférée se jouait avant le départ ?"],
     ["À la fête, tu t’installes dans la cuisine.","Les meilleures discussions de ta soirée s’y passent à deux.","Tu commences à connaître la taille de ton public."],
@@ -297,7 +480,32 @@ const tales = [{
     ["Tu essaies une veste que tout le monde adore.","Devant le miroir, tu redemandes la bleue.","Ce petit sourire, tu l’as vu ?"],
     ["Tu éteins la musique pour réfléchir.","Puis tu vas t’asseoir près de la fenêtre ouverte.","Il y a des bruits qui te laissent de la place."],
     ["Ton vieux journal prédit que tu seras pilote.","Tu as changé d’avis trois fois depuis.","Qu’est-ce qui te plaît toujours dans le ciel ?"],
-    ["Tu listes les gens que tu admires.","À côté de chaque nom, tu écris un verbe.","Le même revient quatre fois."]
+    ["Tu listes les gens que tu admires.","À côté de chaque nom, tu écris un verbe.","Le même revient quatre fois."],
+    // Rythme vif. Conserver les indices précédents pour le journal.
+    ["Tu ris avec eux.","Dans le bus, seul,","tu te demandes pourquoi."],
+    ["Le prof demande ton rêve.","Tu connais celui de maman.","Et le tien ?"],
+    ["Tu dis « comme vous ».","Tout le monde s’en va.","Toi, tu voulais rester."],
+    ["« Ça va, merci. »","Et devant le miroir ?","Prends ton temps."],
+    ["Tu sais rassurer tes amis.","Relis tes messages.","Lequel t’enverrais-tu ?"],
+    ["Ta chambre est en désordre.","Ton bureau déborde de cartes.","Où rêves-tu d’aller ?"],
+    ["Tu les envies un peu.","Leurs médailles ?","Ou leurs dimanches ensemble ?"],
+    ["Tu effaces ta photo.","Tu aimais tant ce soir-là.","Qu’est-ce qui a changé ?"],
+    ["Quinze sur vingt.","La joie a duré","jusqu’au « et les autres ? »"],
+    ["Tu pensais détester courir.","Tu détestais surtout","qu’on te chronomètre."],
+    ["Pendant toute la soirée,","tu as joué un rôle.","Ça fatigue, hein ?"],
+    ["Tu gardes tout, paraît-il.","Même le ticket du jour","où quelqu’un t’a choisi."],
+    ["Qu’est-ce qui te manque ?","La ville d’avant ?","Ou ta façon d’y rire ?"],
+    ["Tu adores les départs.","Tu arrives toujours en avance.","Sauf pour les adieux."],
+    ["Quand personne ne regarde,","tu chantes à tue-tête.","J’aimerais connaître cette voix."],
+    ["« Tu es susceptible. »","Peut-être.","Ça t’a blessé quand même."],
+    ["Tu fais rire la classe.","Qui te fait rire, toi ?","Tu as pensé à qui ?"],
+    ["Tes yeux se sont allumés.","On parlait de quoi ?","Garde ça en tête."],
+    ["Tu sais dire tes défauts","sans reprendre ton souffle.","Et tes qualités ?"],
+    ["« Je veux être célèbre. »","Au fond, tu espérais","qu’il te regarde enfin."],
+    ["Ça ressemble à la colère.","Tu écoutes un peu mieux.","Quelque chose te manque."],
+    ["Tu préfères rentrer tôt.","Tu n’inventes plus d’excuse.","Tu rentres en chantant."],
+    ["Dix ans entre ces photos.","Le même sourire de travers.","Tu l’aimes bien, maintenant."],
+    ["Dans ton ancien journal,","un vœu te surprend.","Tu le vis déjà."]
   ],
   challenges: [
     ["Le mercredi libre","Imagine deux heures sans obligation. Dessine la première chose que tu ferais avant de regarder l’heure.","Qu’est-ce qui t’a attiré en premier ?",2],
@@ -312,6 +520,7 @@ const tales = [{
     ["Le vrai choix","Sur une feuille, écris deux options pour ton prochain moment libre. Entoure celle que tu prendrais si personne ne regardait.","Qu’est-ce qui pèse dans ta décision ?",2]
   ]
 }, {
+  fastStart: 24,
   stories: [
     ["Tu lui demandes des nouvelles de son entretien.","Il te regarde, surpris.","« Tu te souvenais que c’était aujourd’hui ? »"],
     ["Il pleut juste assez pour partager un parapluie.","Vous ralentissez pour rester sous la toile.","Le trajet gagne une conversation."],
@@ -336,7 +545,32 @@ const tales = [{
     ["Tu as oublié ton goûter.","Ton ami casse son biscuit en deux.","Il compare les morceaux avant de te tendre le plus grand."],
     ["Vous avez grandi dans la même rue.","Chacun dessine son plan de mémoire.","Le tien a des raccourcis, le sien des cerisiers."],
     ["Le groupe se disperse à la sortie.","Tu attends celui qui refait son lacet.","Vous repartez à deux."],
-    ["Après des mois, tu retrouves un vieux message.","« Alors, cette plante, elle a poussé ? »","Tu lui envoies la photo d’un arbre."]
+    ["Après des mois, tu retrouves un vieux message.","« Alors, cette plante, elle a poussé ? »","Tu lui envoies la photo d’un arbre."],
+    // Rythme vif. Conserver les indices précédents pour le journal.
+    ["Tu tapes « ça va ».","Il répond presque aussitôt.","« Je t’appelle quand même. »"],
+    ["Six mois sans nouvelles.","Une photo floue du collège.","Vous repartez pour deux heures."],
+    ["« Je suis en bas. »","Tu n’attendais personne.","Il a pris deux glaces."],
+    ["Vous ne parlez plus beaucoup.","À chaque bonne nouvelle,","ton pouce cherche son nom."],
+    ["Elle déteste les anniversaires.","Sur sa table, en secret,","son gâteau préféré."],
+    ["Le dernier train s’éloigne.","Tu baisses enfin la main.","Elle appelle du wagon."],
+    ["Il fait semblant de dormir.","Tu poses la couverture.","« Merci », tout bas."],
+    ["Le trottoir se rétrécit.","Tu restes un pas derrière.","Quelqu’un t’attend au virage."],
+    ["« J’ai rien à raconter. »","On a laissé l’appel ouvert.","Chacun faisait ses devoirs."],
+    ["Tu manges seul ce midi.","Une voix derrière toi.","« Je peux ? »"],
+    ["Tu racontes encore cette histoire.","Il la connaît par cœur.","Il rit avant la fin."],
+    ["Un prénom sur ton écran.","Le tien, mal orthographié.","Mamie apprend les textos."],
+    ["Quelqu’un épluche une orange.","Tu fermes les yeux.","Te revoilà chez elle."],
+    ["Elle connaît ton silence.","Celui qui dit « viens ».","Celui qui dit « reste »."],
+    ["Vous avez grandi trop vite.","Assis sur cette balançoire,","vous avez encore huit ans."],
+    ["Ton ami déménage.","Il t’envoie sa nouvelle chambre.","Ton dessin est déjà accroché."],
+    ["« Tu joues ce soir ? »","Trois ans après, tu entends","la même voix au casque."],
+    ["Tu redoutes la rentrée.","Le premier message arrive.","« Je te garde une place. »"],
+    ["Les lumières du stade s’éteignent.","Deux ombres t’attendent encore.","Vous rentrez en courant."],
+    ["Tu cherchais les bons mots.","Elle a ouvert la porte.","Vous avez pleuré ensemble."],
+    ["Le bus était bondé.","Ton père courait à côté.","Pour un dernier signe."],
+    ["Tu pensais l’avoir perdue.","Au milieu de la foule,","ce rire impossible à confondre."],
+    ["Elle a changé de langue.","Toi, tu en apprends une.","Pour lui dire « bienvenue »."],
+    ["Tu tiens la porte.","Il te propose son parapluie.","La pluie tombe bien."]
   ],
   challenges: [
     ["Une vraie relance","Pense à une chose qu’un proche attendait cette semaine. Prépare une question qui lui donne la place de raconter la suite.","Quel détail avais-tu retenu ?",1],
@@ -351,6 +585,7 @@ const tales = [{
     ["Le point commun","Pense à quelqu’un que tu connais peu. Trouve une chose que vous partagez et une question ouverte à son sujet.","Comment lancerais-tu la discussion ?",2]
   ]
 }, {
+  fastStart: 24,
   stories: [
     ["Tu rates le bus de huit heures.","Pour la première fois, tu vois le boulanger ouvrir son store.","Il salue le chauffeur du suivant."],
     ["Le thé est encore trop chaud.","Tu suis la vapeur des yeux.","Pendant une minute, tu n’as rien à rattraper."],
@@ -375,7 +610,32 @@ const tales = [{
     ["Le feu passe au rouge devant toi.","Sur le balcon d’en face, quelqu’un arrose ses tomates.","Tu ignorais qu’il y avait un jardin à cet étage."],
     ["Tu laisses le dernier carré de chocolat fondre.","Il dure plus longtemps que les trois précédents.","Tu sens enfin la noisette."],
     ["Ton dimanche n’a produit aucune photo.","Tu te souviens pourtant du bruit des cartes sur la table.","C’était une belle partie."],
-    ["Tu as fini plus tôt que prévu.","Tu regardes les douze minutes qui restent.","Et si tu les gardais libres ?"]
+    ["Tu as fini plus tôt que prévu.","Tu regardes les douze minutes qui restent.","Et si tu les gardais libres ?"],
+    // Rythme vif. Conserver les indices précédents pour le journal.
+    ["Ton chocolat refroidit.","Sur le bord de la tasse,","le soleil se lève."],
+    ["Tu as coupé le son.","Ça fait combien de temps","que l’horloge chante ainsi ?"],
+    ["La pluie sur l’abribus.","Tu retires un écouteur.","Puis l’autre."],
+    ["Tu rentres les épaules.","Même ici, dans ta chambre.","Tu peux les relâcher."],
+    ["« On fait quoi dimanche ? »","Pour une fois, tu souris.","« Rien de prévu. »"],
+    ["Ton chat s’endort sur toi.","Ta liste peut attendre.","Tu sens son cœur."],
+    ["À force de courir,","tu avais oublié l’odeur","de ta rue après l’orage."],
+    ["Tu marches moins vite","pour rester près de papi.","Avant, c’était lui."],
+    ["Le feu passe au rouge.","Au balcon du troisième,","un petit te salue."],
+    ["Tu attends le prochain bus.","Sur la vitre embuée,","tu redessines un cœur."],
+    ["Tu as coché chaque case.","Sauf « déjeuner ».","On commence par là ?"],
+    ["L’eau coule sur tes mains.","Personne ne te demande rien.","Reste là un instant."],
+    ["Tes chaussures dans l’entrée.","Le sac par terre.","La journée descend d’un cran."],
+    ["La lumière du soir","passe entre les volets.","Ta chambre a des rayures."],
+    ["Un nuage passe.","L’ombre traverse le terrain.","Tu avais oublié ce jeu."],
+    ["Tu as mis ton réveil.","Ton livre glisse des mains.","Garde la suite pour demain."],
+    ["Les autres sont déjà loin.","Tu t’arrêtes au pont.","L’eau emporte un reflet."],
+    ["Tout peut attendre deux minutes.","Même ce texte.","La pause est juste là."],
+    ["Le pain sort du four.","Tu casses un petit bout.","Tu as six ans."],
+    ["Le ciel devient rose.","Tu allais prendre une photo.","Tu es resté à regarder."],
+    ["Tu n’as rien dit","pendant toute la balade.","Quel bien ça fait."],
+    ["Sous ta fenêtre,","le même merle recommence.","Il a tout son temps."],
+    ["Tu défais tes lacets.","Tu remarques enfin","comme tes jambes sont lourdes."],
+    ["Tu connais la route.","Pour une fois, ce soir,","rentre par le parc."]
   ],
   challenges: [
     ["Un seul son","Choisis un son autour de toi. Écoute-le jusqu’à ce qu’il change ou disparaisse, puis repère le bruit suivant.","Qu’as-tu remarqué entre les deux ?",1],
@@ -390,6 +650,7 @@ const tales = [{
     ["Une fenêtre de temps","Choisis un endroit agréable et reste un moment avec une activité calme de ton choix. Le minuteur peut rester éteint.","Quel moment voudrais-tu prolonger ?",10]
   ]
 }, {
+  fastStart: 24,
   stories: [
     ["La leçon te paraît limpide.","Tu fermes le cahier et tu attrapes un stylo.","À quel mot ta main s’arrête-t-elle ?"],
     ["Tu connais la formule par cœur.","Ton voisin te demande pourquoi elle marche.","Tu viens de trouver la question de ce soir."],
@@ -414,7 +675,32 @@ const tales = [{
     ["Tu as révisé seul toute la semaine.","Un ami te pose la question à l’envers.","Il reste un sens à explorer."],
     ["Dans ton cahier, la correction est impeccable.","À côté, tu laisses ton ancienne erreur visible.","Demain, tu sauras quoi surveiller."],
     ["Tu replaces les étapes d’une recette de mémoire.","Tu oublies la levure.","Cette fois, tu sais exactement pourquoi le gâteau est plat."],
-    ["Tu croyais ne rien connaître aux étoiles.","Tu montres à quelqu’un comment retrouver le nord.","Ça commence souvent par savoir où regarder."]
+    ["Tu croyais ne rien connaître aux étoiles.","Tu montres à quelqu’un comment retrouver le nord.","Ça commence souvent par savoir où regarder."],
+    // Rythme vif. Conserver les indices précédents pour le journal.
+    ["Tu relies deux points.","Un troisième, et soudain","tu vois ce qu’il expliquait."],
+    ["Tu as oublié la formule.","Tu dessines un triangle.","Elle te revient en chemin."],
+    ["« Je suis nul en maths. »","Qui te l’a dit ?","Combien de fois, depuis ?"],
+    ["Un mot dans sa langue.","Tu écorches chaque syllabe.","Il comprend et sourit."],
+    ["Tu reconnais la réponse.","Ferme le cahier.","Peux-tu la retrouver ?"],
+    ["Ton programme tourne enfin.","Tu pousses un cri.","Le chat quitte la pièce."],
+    ["Un an de piano.","Ton premier morceau entier.","Tu recommences par plaisir."],
+    ["« J’ai rien compris. »","Un murmure au dernier rang.","« Ouf, je suis pas seul. »"],
+    ["Tu montres ton erreur.","Ton voisin sort sa copie.","La même, au même endroit."],
+    ["La page reste blanche.","Tu griffonnes « pourquoi ? »","Et tu remplis le dos."],
+    ["Tu as peur du tableau.","Le prof tend la craie.","« On le fait ensemble. »"],
+    ["Dix pages de vocabulaire.","Au détour d’une rue,","tu comprends une blague."],
+    ["L’exercice te résistait.","Tu l’expliques à voix haute.","Et là, ça clique."],
+    ["Tu perds ta dame.","Tu rejoues la position.","Tu vois enfin le piège."],
+    ["« Encore cette faute ? »","Une fois sur dix, maintenant.","Avant, c’était dix."],
+    ["Tu oublies une date.","L’histoire, elle, est là.","Raconte-la dans tes mots."],
+    ["Tu butais sur chaque mot.","Ce soir, sous la couette,","« Encore un chapitre ! »"],
+    ["Tes doigts cherchent les touches.","Tu lèves les yeux.","La phrase s’écrit encore."],
+    ["Le livre dit « évident ».","Tu relis trois fois.","Ça mérite une explication."],
+    ["Ta petite sœur demande pourquoi.","Tu ouvres la bouche.","Vous cherchez à deux."],
+    ["Ce mot souligné en rouge,","tu l’écris sans hésiter.","Tu as oublié d’avoir peur."],
+    ["Ton premier dessin du cœur","ressemblait à un ballon.","Regarde tous ces chemins."],
+    ["Tu te souviens du jour","où quelqu’un t’a dit","« Bonne question, ça » ?"],
+    ["Tu refermes le manuel.","Une question te suit dehors.","Ça y est, tu cherches."]
   ],
   challenges: [
     ["La feuille retournée","Lis une courte définition. Cache-la et écris ce que tu as retenu, puis compare les deux versions.","Quel détail avais-tu laissé de côté ?",3],
@@ -429,6 +715,7 @@ const tales = [{
     ["Les chiffres faciles","Reprends un calcul difficile avec des nombres plus simples. Explique à voix haute l’étape qui reste identique.","Quelle partie de la méthode reconnais-tu ?",5]
   ]
 }, {
+  fastStart: 24,
   stories: [
     ["Tu montres à ta sœur comment faire un avion en papier.","Le sien tourne à gauche.","Maintenant, c’est toi qui veux savoir comment elle fait."],
     ["Tu expliques un raccourci à ton voisin.","Le lendemain, tu l’entends l’expliquer à son tour.","Ton astuce vient de changer de rangée."],
@@ -453,7 +740,32 @@ const tales = [{
     ["Tu plantes un noyau avec un enfant.","Sur le pot, vous écrivez la date et vos deux prénoms.","Qui mesurera la première feuille ?"],
     ["Tu as retrouvé une vieille photo de famille.","Au dos, tu inscris les noms que tu connais.","Pour les autres, un appel s’impose."],
     ["La répétition se termine.","Tu restes pour montrer le dernier accord au nouveau.","Six mois après, c’est lui qui reste."],
-    ["On te demande ce que tu laisseras derrière toi.","Tu penses à une phrase qu’on t’a dite un jour.","À qui pourrais-tu la dire maintenant ?"]
+    ["On te demande ce que tu laisseras derrière toi.","Tu penses à une phrase qu’on t’a dite un jour.","À qui pourrais-tu la dire maintenant ?"],
+    // Rythme vif. Conserver les indices précédents pour le journal.
+    ["Il tombe à vélo.","Tu cours derrière lui.","Comme papa, autrefois."],
+    ["Le carnet de recettes s’ouvre.","Juste à côté du sucre,","l’écriture de ta grand-mère."],
+    ["« Comment tu fais ça ? »","Tu lui tends la manette.","« Je te montre. »"],
+    ["Ton premier élève a grandi.","À son tour, il dit","« Prends ton temps. »"],
+    ["Tu baisses le panier.","Elle marque enfin.","Elle veut le remonter."],
+    ["Tu lui montres les étoiles.","Il invente des constellations.","Tu apprends leurs noms."],
+    ["Papi te passe la cuillère.","« Goûte et tu sauras. »","Aujourd’hui, tu sais."],
+    ["Tu lui apprends trois accords.","Elle en change un.","Sa chanson commence là."],
+    ["Tu donnes ton vieux maillot.","Il lui arrive aux genoux.","Elle dort avec."],
+    ["Elle t’offre trois graines.","Tu l’invites en août.","« Goûte tes tomates. »"],
+    ["Tu as laissé un mot","dans ton livre préféré.","Quelqu’un d’autre l’a souligné."],
+    ["« C’est toi qui m’as appris. »","Tu avais oublié ce jour.","Lui, jamais."],
+    ["Tu regardes ton petit cousin.","Il tient son stylo","exactement comme toi."],
+    ["Ton conseil le plus précieux ?","Tu ouvres le tiroir.","Ton premier brouillon."],
+    ["Elle cale sur un mot.","Tu attends sans souffler.","Elle termine toute seule."],
+    ["Tu lui tends le tournevis.","Elle ouvre la radio.","Le salon chante à nouveau."],
+    ["Tu rouvres ton vieux jeu.","À côté de ta sauvegarde,","un prénom d’enfant."],
+    ["Tu t’apprêtes à corriger.","Tu vois son grand sourire.","« Explique-moi ton idée. »"],
+    ["Ta mère apprend à nager.","Tu lui tends les mains.","Comme elle, au début."],
+    ["Au dernier entraînement,","tu lui donnes ton brassard.","Il se tient plus droit."],
+    ["Un jour sans y penser,","tu reprends sa vieille expression.","Sa voix revient un instant."],
+    ["Il te reste un billet.","Tu l’offres au petit voisin.","Son premier match."],
+    ["Ton frère lit ton histoire.","« Ça finit comme ça ? »","Tu lui tends le crayon."],
+    ["Pense à une main tendue.","Tu te souviens de laquelle ?","Quelqu’un pense à la tienne."]
   ],
   challenges: [
     ["Le geste invisible","Choisis un geste familier. Décris-le au ralenti, y compris les mouvements que tu fais sans y penser.","Quelle étape oublies-tu de montrer d’habitude ?",3],
